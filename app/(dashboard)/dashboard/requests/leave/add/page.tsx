@@ -127,7 +127,11 @@ export default function AddLeaveRequestPage() {
       .then((res) => {
         const me =
           res.data.find((u) => u.uuid === currentUserUuid) ?? res.data[0];
-        const list = me?.leave_entitlements ?? [];
+        // A deleted or inactive policy may be returned as null by the API.
+        // Only usable entitlements belong in the balance cards and policy map.
+        const list = (me?.leave_entitlements ?? []).filter(
+          (entitlement) => !!entitlement.leave_policy?.uuid
+        );
         setEntitlements(list);
         const map: Record<string, string> = {};
         list.forEach((e) => {

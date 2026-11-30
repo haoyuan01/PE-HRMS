@@ -81,6 +81,7 @@ export const leaveRequestApi = {
         params: {
           page: params.page,
           size: params.size,
+          sortBy: "status_priority",
           show_all: params.show_all ? 1 : 0,
           ...(params.month_year ? { month_year: params.month_year } : {}),
           ...(params.status ? { status: params.status } : {}),
