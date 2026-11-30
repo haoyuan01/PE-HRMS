@@ -45,13 +45,14 @@ function dayDurationLabel(d: LeaveRequestDay) {
   return d.is_first_half ? "First Half (AM)" : "Second Half (PM)";
 }
 
-// One reviewer's decision ("Approved by …" / "Rejected by …"), matching the
-// bar on the expense claim detail page.
+// Identify the reviewer and their role for each completed approval stage.
 function ReviewDecisionBar({
   approved,
+  role,
   name,
 }: {
   approved: boolean;
+  role: "Handover Person" | "Manager" | "Director";
   name: string;
 }) {
   return (
@@ -68,7 +69,7 @@ function ReviewDecisionBar({
         <X className="h-4 w-4 shrink-0" />
       )}
       <span>
-        {approved ? "Approved" : "Rejected"} by {name}
+        {approved ? "Approved" : "Rejected"} by {role}, <strong>{name}</strong>
       </span>
     </div>
   );
@@ -369,23 +370,32 @@ function LeaveDetailContent() {
             </section>
           )}
 
-          {/* Decisions so far: manager first, then director. */}
-          {(leave.manager_action_at || leave.director_action_at) && (
+          {/* Completed decisions in approval order: handover, manager, director. */}
+          {((hasHandover && leave.handover_action_at) || leave.manager_action_at || leave.director_action_at) && (
             <div className="space-y-3">
+              {hasHandover && leave.handover_action_at && (
+                <ReviewDecisionBar
+                  approved={leave.handover_approved}
+                  role="Handover Person"
+                  name={personName(leave.handover_by) ?? "—"}
+                />
+              )}
               {leave.manager_action_at && (
                 <ReviewDecisionBar
                   approved={leave.manager_approved}
+                  role="Manager"
                   name={
                     personName(leave.manager_action_by) ??
                     personName(leave.manager_approver) ??
-                    "Manager"
+                    "—"
                   }
                 />
               )}
               {leave.director_action_at && (
                 <ReviewDecisionBar
                   approved={leave.director_approved}
-                  name={personName(leave.director_action_by) ?? "Director"}
+                  role="Director"
+                  name={personName(leave.director_action_by) ?? "—"}
                 />
               )}
             </div>

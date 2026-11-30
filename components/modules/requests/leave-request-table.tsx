@@ -15,7 +15,7 @@ import {
   RecordCardField,
   RecordCardFields,
 } from "@/components/common/record-card";
-import type { LeaveRequest } from "@/types/leave-request";
+import type { LeaveRequest, LeaveRequestStatus } from "@/types/leave-request";
 
 function formatDate(value: string | null) {
   if (!value) return "—";
@@ -31,21 +31,40 @@ function leaveDateBounds(r: LeaveRequest) {
   return { start: dates[0] ?? null, end: dates[dates.length - 1] ?? null };
 }
 
-// Approval state derived from the handover/manager/director action flags. A
-// handover person who acted but didn't approve rejects the request; approving
-// it just keeps the request pending for the manager/director.
+// Older API responses may omit status; derive it from the same stage rules.
 function requestStatus(r: LeaveRequest) {
-  const handoverRejected =
-    !!r.handover_by && !!r.handover_action_at && !r.handover_approved;
-  const rejected =
-    handoverRejected ||
-    (r.manager_action_at && !r.manager_approved) ||
-    (r.director_action_at && !r.director_approved);
-  if (rejected)
-    return { label: "Rejected", className: "bg-ds-error/10 text-ds-error" };
-  if (r.manager_approved && r.director_approved)
-    return { label: "Approved", className: "bg-emerald-500/10 text-emerald-600" };
-  return { label: "Pending", className: "bg-amber-500/10 text-amber-600" };
+  const labels = {
+    pending_handover_approved: "Pending Handover Approval",
+    handover_rejected: "Handover Rejected",
+    pending_manager_approved: "Pending Manager Approval",
+    manager_rejected: "Manager Rejected",
+    pending_director_approved: "Pending Director Approval",
+    director_rejected: "Director Rejected",
+    director_approved: "Director Approved",
+  };
+  let status: LeaveRequestStatus | null = null;
+  if (r.status && Object.hasOwn(labels, r.status)) {
+    status = r.status;
+  } else if (r.director_action_at) {
+    if (r.director_approved === true) status = "director_approved";
+    if (r.director_approved === false) status = "director_rejected";
+  } else if (r.manager_action_at) {
+    if (r.manager_approved === true) status = "pending_director_approved";
+    if (r.manager_approved === false) status = "manager_rejected";
+  } else if (r.handover_action_at) {
+    if (r.handover_approved === true) status = "pending_manager_approved";
+    if (r.handover_approved === false) status = "handover_rejected";
+  } else {
+    status = r.handover_by ? "pending_handover_approved" : "pending_manager_approved";
+  }
+
+  const className = status?.endsWith("_rejected")
+    ? "bg-ds-error/10 text-ds-error"
+    : status === "director_approved"
+      ? "bg-emerald-500/10 text-emerald-600"
+      : "bg-amber-500/10 text-amber-600";
+
+  return { label: status ? labels[status] : "Unknown", className };
 }
 
 function StaffCell({
@@ -57,13 +76,12 @@ function StaffCell({
   // lets the name truncate against the status pill.
   align?: "center" | "start";
 }) {
-  const [imageFailed, setImageFailed] = useState(false);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   const personal = user.personal;
   const name = personal?.full_name ?? user.email;
   const image = personal?.image_path;
-  const initials =
-    (personal?.first_name?.[0] ?? "") + (personal?.last_name?.[0] ?? "") ||
-    (user.email[0]?.toUpperCase() ?? "?");
+  const fallbackImage = "/avatar-placeholder.svg";
+  const src = image && image !== failedImage ? image : fallbackImage;
 
   return (
     <div
@@ -72,20 +90,18 @@ function StaffCell({
       }`}
     >
       <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-surface-container-high">
-        {image && !imageFailed ? (
-          <Image
-            src={image}
-            alt={name}
-            fill
-            className="object-cover"
-            sizes="32px"
-            onError={() => setImageFailed(true)}
-          />
-        ) : (
-          <span className="flex h-full w-full items-center justify-center text-xs font-medium text-on-surface-variant">
-            {initials}
-          </span>
-        )}
+        <Image
+          src={src}
+          alt={name}
+          fill
+          className="object-cover"
+          sizes="32px"
+          // Load API avatar URLs directly so host validation cannot bypass onError.
+          unoptimized
+          onError={() => {
+            if (src !== fallbackImage) setFailedImage(src);
+          }}
+        />
       </div>
       <span className="truncate font-medium text-on-surface">{name}</span>
     </div>

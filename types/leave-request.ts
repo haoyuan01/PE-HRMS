@@ -1,3 +1,12 @@
+export type LeaveRequestStatus =
+  | "pending_handover_approved"
+  | "handover_rejected"
+  | "pending_manager_approved"
+  | "manager_rejected"
+  | "pending_director_approved"
+  | "director_rejected"
+  | "director_approved";
+
 export interface CalendarLeaveRequestUser {
   uuid: string;
   email: string;
@@ -52,6 +61,7 @@ export interface LeaveRequestDay {
 // leave_request_dates entry (the API no longer sends a top-level range).
 export interface LeaveRequest {
   uuid: string;
+  status?: LeaveRequestStatus | null;
   resume_date: string | null;
   total_days: string;
   reason: string | null;
@@ -108,6 +118,7 @@ export interface LeaveRequestPerson {
 
 export interface LeaveRequestDetail {
   uuid: string;
+  status?: LeaveRequestStatus | null;
   resume_date: string | null;
   total_days: string;
   reason: string | null;

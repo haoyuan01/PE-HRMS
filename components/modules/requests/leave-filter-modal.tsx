@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { LeaveRequestStatus } from "@/types/leave-request";
 import { X } from "lucide-react";
 import { FormSelect, type SelectOption } from "@/components/common/form-select";
 
@@ -20,16 +21,20 @@ export const MONTH_NAMES = [
 ];
 
 /** The API's status values; "all" sends no status. */
-export type LeaveStatusFilter = "all" | "pending" | "approved" | "reject";
+export type LeaveStatusFilter = "all" | LeaveRequestStatus;
 
 export const LEAVE_STATUS_OPTIONS: {
   value: LeaveStatusFilter;
   label: string;
 }[] = [
   { value: "all", label: "All Statuses" },
-  { value: "pending", label: "Pending" },
-  { value: "approved", label: "Approved" },
-  { value: "reject", label: "Rejected" },
+  { value: "pending_handover_approved", label: "Pending Handover Approval" },
+  { value: "handover_rejected", label: "Handover Rejected" },
+  { value: "pending_manager_approved", label: "Pending Manager Approval" },
+  { value: "manager_rejected", label: "Manager Rejected" },
+  { value: "pending_director_approved", label: "Pending Director Approval" },
+  { value: "director_rejected", label: "Director Rejected" },
+  { value: "director_approved", label: "Director Approved" },
 ];
 
 /** month is 1–12 and year a 4-digit year; "all" means not filtered. */

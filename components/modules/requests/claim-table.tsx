@@ -35,10 +35,9 @@ function ClaimantAvatar({
   const personal = claim.user?.personal;
   const name = personal?.full_name ?? claim.user?.email ?? "—";
   const image = personal?.image_path;
-  const initials =
-    (personal?.first_name?.[0] ?? "") + (personal?.last_name?.[0] ?? "") ||
-    (claim.user?.email?.[0]?.toUpperCase() ?? "?");
-  const [imageFailed, setImageFailed] = useState(false);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const fallbackImage = "/avatar-placeholder.svg";
+  const src = image && image !== failedImage ? image : fallbackImage;
 
   return (
     <div
@@ -47,20 +46,18 @@ function ClaimantAvatar({
       }`}
     >
       <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-surface-container-high">
-        {image && !imageFailed ? (
-          <Image
-            src={image}
-            alt={name}
-            fill
-            className="object-cover"
-            sizes="32px"
-            onError={() => setImageFailed(true)}
-          />
-        ) : (
-          <span className="flex h-full w-full items-center justify-center text-xs font-medium text-on-surface-variant">
-            {initials}
-          </span>
-        )}
+        <Image
+          src={src}
+          alt={name}
+          fill
+          className="object-cover"
+          sizes="32px"
+          // Load API avatar URLs directly so host validation cannot bypass onError.
+          unoptimized
+          onError={() => {
+            if (src !== fallbackImage) setFailedImage(src);
+          }}
+        />
       </div>
       <span className="truncate font-medium text-on-surface">{name}</span>
     </div>
@@ -71,7 +68,7 @@ const columns: ColumnDef<ClaimHeader>[] = [
   {
     id: "staff",
     header: "Staff Name",
-    cell: ({ row }) => <ClaimantAvatar claim={row.original} />,
+    cell: ({ row }) => <ClaimantAvatar claim={row.original} align="start" />,
   },
   {
     accessorKey: "name",
@@ -224,7 +221,7 @@ export function ClaimTable({ claims, isLoading, onView }: ClaimTableProps) {
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className={`px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-on-surface-variant ${
+                    className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-on-surface-variant ${header.column.id === "staff" ? "text-left" : "text-center"} ${
                       header.column.id === "name"
                         ? "w-[30%]"
                         : header.column.id === "staff"
@@ -250,7 +247,10 @@ export function ClaimTable({ claims, isLoading, onView }: ClaimTableProps) {
                 className="transition-colors hover:bg-surface-container-low/50"
               >
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="px-4 py-3 text-sm text-center">
+                  <td
+                    key={cell.id}
+                    className={`px-4 py-3 text-sm ${cell.column.id === "staff" ? "text-left" : "text-center"}`}
+                  >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}

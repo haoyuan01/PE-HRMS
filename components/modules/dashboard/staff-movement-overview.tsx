@@ -21,29 +21,28 @@ function formatDate(value: string | null) {
 }
 
 function Avatar({ user }: { user: MovementUser | null }) {
-  const [failed, setFailed] = useState(false);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   const personal = user?.personal;
   const name = personal?.full_name ?? user?.email ?? "—";
   const image = personal?.image_path;
-  const initials =
-    (personal?.first_name?.[0] ?? "") + (personal?.last_name?.[0] ?? "") ||
-    (user?.email?.[0]?.toUpperCase() ?? "?");
+  const fallbackImage = "/avatar-placeholder.svg";
+  const src = image && image !== failedImage ? image : fallbackImage;
+
   return (
     <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-surface-container-high">
-      {image && !failed ? (
-        <Image
-          src={image}
-          alt={name}
-          fill
-          className="object-cover"
-          sizes="32px"
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <span className="flex h-full w-full items-center justify-center text-[0.65rem] font-medium text-on-surface-variant">
-          {initials}
-        </span>
-      )}
+      <Image
+        src={src}
+        alt={name}
+        fill
+        className="object-cover"
+        sizes="32px"
+        // Avatar URLs come from the API, including local development hosts.
+        // Loading directly avoids Next's host validation throwing before onError.
+        unoptimized
+        onError={() => {
+          if (src !== fallbackImage) setFailedImage(src);
+        }}
+      />
     </div>
   );
 }

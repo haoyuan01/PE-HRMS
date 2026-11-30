@@ -12,7 +12,7 @@ interface UseLeaveRequestsParams {
   show_all: boolean;
   /** "MM-YYYY", or null for every month. */
   month_year: string | null;
-  /** "pending" | "approved" | "rejected", or null for every status. */
+  /** Approval stage status, or null for every status. */
   status: string | null;
 }
 

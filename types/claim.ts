@@ -43,8 +43,18 @@ export type ClaimDirectorReviewDefinition =
   | "director_rejected"
   | "director_approved";
 
+export type ClaimStatus =
+  | "pending_manager_approval"
+  | "manager_rejected"
+  | "pending_manager_reviewed"
+  | "pending_director_approval"
+  | "director_rejected"
+  | "director_approved"
+  | "pending_director_review";
+
 export interface ClaimHeader {
   uuid: string;
+  status?: ClaimStatus | null;
   name: string;
   remark: string | null;
   total_amount: string;

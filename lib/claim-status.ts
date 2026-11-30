@@ -8,11 +8,13 @@ export interface StatusBadge {
 /** Status filter values for GET /claim-headers?status=…; "all" sends none. */
 export const CLAIM_STATUS_OPTIONS: { value: string; label: string }[] = [
   { value: "all", label: "All Statuses" },
-  { value: "pending_manager_review", label: "Pending Manager Review" },
-  { value: "pending_gm_review", label: "Pending GM Review" },
-  { value: "approved", label: "Approved" },
-  { value: "rejected_by_manager", label: "Rejected by Manager" },
-  { value: "rejected_by_gm", label: "Rejected by GM" },
+  { value: "pending_manager_approval", label: "Pending Manager Approval" },
+  { value: "manager_rejected", label: "Manager Rejected" },
+  { value: "pending_manager_reviewed", label: "Pending Manager Reviewed" },
+  { value: "pending_director_approval", label: "Pending Director Approval" },
+  { value: "director_rejected", label: "Director Rejected" },
+  { value: "director_approved", label: "Director Approved" },
+  { value: "pending_director_review", label: "Pending Director Review" },
 ];
 
 const GREEN = "bg-emerald-500/10 text-emerald-600";
@@ -22,7 +24,7 @@ const BLUE = "bg-sky-500/10 text-sky-600";
 const AMBER = "bg-amber-500/10 text-amber-600";
 
 /**
- * Claim status from the backend's review definitions. Flow:
+ * Claim status from the backend's current stage, with legacy definition fallback. Flow:
  * manager reviews → director (General Manager) reviews → accountant pays.
  * A manager rejection is final: the claim never reaches the director.
  *
@@ -30,6 +32,23 @@ const AMBER = "bg-amber-500/10 text-amber-600";
  */
 export function claimStatus(claim: ClaimHeader): StatusBadge {
   if (claim.paid_at) return { label: "Paid", className: GREEN };
+
+  switch (claim.status) {
+    case "pending_manager_approval":
+      return { label: "Pending Manager Approval", className: AMBER };
+    case "pending_manager_reviewed":
+      return { label: "Pending Manager Reviewed", className: AMBER };
+    case "manager_rejected":
+      return { label: "Manager Rejected", className: RED };
+    case "pending_director_approval":
+      return { label: "Pending Director Approval", className: BLUE };
+    case "pending_director_review":
+      return { label: "Pending Director Review", className: BLUE };
+    case "director_rejected":
+      return { label: "Director Rejected", className: RED };
+    case "director_approved":
+      return { label: "Director Approved", className: PRIMARY };
+  }
 
   switch (claim.director_review_definition) {
     case "director_approved":
@@ -44,7 +63,7 @@ export function claimStatus(claim: ClaimHeader): StatusBadge {
     case "manager_reviewed":
       return { label: "Pending GM Review", className: BLUE };
     case "manager_pending_review":
-      return { label: "Pending Manager Review", className: AMBER };
+      return { label: "Pending Manager Reviewed", className: AMBER };
   }
 
   // Fallback: no definitions in this response.
@@ -53,7 +72,7 @@ export function claimStatus(claim: ClaimHeader): StatusBadge {
   if (claim.manager_reviewed_by && !claim.director_reviewed_by)
     return { label: "Pending GM Review", className: BLUE };
   if (claim.director_reviewed_by) return { label: "Reviewed", className: BLUE };
-  return { label: "Pending Manager Review", className: AMBER };
+  return { label: "Pending Manager Reviewed", className: AMBER };
 }
 
 /** True once the manager rejected the claim — it stops there. */
