@@ -149,18 +149,17 @@ export const leaveRequestApi = {
     });
   },
 
-  // Downloads the leave requests as an Excel file. Omitting relevant_to_me
-  // exports the staff list; passing it exports the current user's own ("My").
+  // Match the listing scope: true exports Staff List, false exports My List.
   exportExcel: async (params: {
     created_from?: string;
     created_to?: string;
-    relevant_to_me?: boolean;
+    show_all: boolean;
   }): Promise<void> => {
     const response = await apiClient.get("/leave-requests/export-excel", {
       params: {
         ...(params.created_from ? { created_from: params.created_from } : {}),
         ...(params.created_to ? { created_to: params.created_to } : {}),
-        ...(params.relevant_to_me ? { relevant_to_me: 1 } : {}),
+        show_all: params.show_all ? 1 : 0,
       },
       responseType: "blob",
     });

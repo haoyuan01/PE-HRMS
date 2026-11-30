@@ -231,6 +231,7 @@ export default function LeaveFormPage() {
               await leaveRequestApi.exportExcel({
                 created_from: from,
                 created_to: to,
+                show_all: effectiveTab === "staff",
               });
               toast.success("Export downloaded.");
             } catch {

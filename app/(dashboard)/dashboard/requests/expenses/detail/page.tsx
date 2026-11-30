@@ -475,7 +475,7 @@ function ClaimDetailContent() {
                 ) : (
                   <>
                     <Check className="h-4 w-4" />
-                    Confirm Reviewed
+                    Click to proceed
                   </>
                 )}
               </button>
