@@ -97,6 +97,13 @@ export interface LeaveRequest {
 export interface LeaveStatusSummary {
   total: number;
   pending: number;
+  pending_handover: number;
+  pending_manager: number;
+  pending_director: number;
+  manager_approved: number;
+  handover_rejected: number;
+  manager_rejected: number;
+  director_rejected: number;
   approved: number;
   rejected: number;
 }
