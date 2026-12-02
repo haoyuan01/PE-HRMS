@@ -43,11 +43,13 @@ function DecisionBanner({
   approved,
   name,
   role,
+  position,
   at,
 }: {
   approved: boolean;
   name: string;
   role: string;
+  position?: string | null;
   /** When they acted; omitted from the text if missing. */
   at: string | null;
 }) {
@@ -68,7 +70,8 @@ function DecisionBanner({
         <X className="h-4 w-4 shrink-0" />
       )}
       <span>
-        {approved ? "Approved" : "Rejected"} by {name}{" "}
+        {approved ? "Approved" : "Rejected"} by {name}
+        {position && <span className="font-normal"> - {position}</span>}{" "}
         <span className="font-normal opacity-80">({role})</span>
         {when && <> on {when}</>}
       </span>
@@ -124,6 +127,7 @@ function ItemDecisions({ item }: { item: ClaimItem }) {
           approved={managerApproved}
           name={personName(item.manager_action_by, "Manager")}
           role="Manager"
+          position={item.manager_action_by?.employment?.position?.name}
           at={item.manager_action_at}
         />
       )}
@@ -131,7 +135,8 @@ function ItemDecisions({ item }: { item: ClaimItem }) {
         <DecisionBanner
           approved={directorApproved}
           name={personName(item.director_action_by, "General Manager")}
-          role="General Manager"
+          role="Director"
+          position={item.director_action_by?.employment?.position?.name}
           at={item.director_action_at}
         />
       )}

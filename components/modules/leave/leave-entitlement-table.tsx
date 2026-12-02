@@ -48,6 +48,7 @@ function UserCell({ user }: { user: LeaveEntitlementUser }) {
             fill
             className="object-cover"
             sizes="32px"
+            unoptimized
             onError={() => setImageFailed(true)}
           />
         ) : (
@@ -78,7 +79,9 @@ function LeaveEntitlementCard({
   onEdit?: () => void;
 }) {
   const byCode = new Map(
-    user.leave_entitlements.map((e) => [e.leave_policy.code, e])
+    (user.leave_entitlements ?? []).flatMap((e) =>
+      e.leave_policy ? [[e.leave_policy.code, e] as const] : []
+    )
   );
   const isOdd = policyColumns.length % 2 === 1;
 
@@ -189,7 +192,9 @@ export function LeaveEntitlementTable({
           <tbody className="divide-y divide-outline-variant/20">
             {users.map((user) => {
               const byCode = new Map(
-                user.leave_entitlements.map((e) => [e.leave_policy.code, e])
+                (user.leave_entitlements ?? []).flatMap((e) =>
+                  e.leave_policy ? [[e.leave_policy.code, e] as const] : []
+                )
               );
               return (
                 <tr

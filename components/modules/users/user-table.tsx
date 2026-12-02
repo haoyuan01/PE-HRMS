@@ -38,6 +38,7 @@ function UserAvatar({
             fill
             className="object-cover"
             sizes="32px"
+            unoptimized
             onError={() => setImageFailed(true)}
           />
         ) : (

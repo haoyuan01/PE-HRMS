@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
+import { ImageWithFallback } from "@/components/common/image-with-fallback";
 import { ChevronLeft, ChevronRight, MapPin, CalendarDays } from "lucide-react";
 import { format } from "date-fns";
 import { useDashboardEvents } from "@/hooks/useDashboardEvents";
@@ -78,7 +78,7 @@ export function EventBanner() {
               className="relative h-full w-full shrink-0 cursor-pointer"
             >
               {image ? (
-                <Image
+                <ImageWithFallback
                   src={image}
                   alt={event.name}
                   fill

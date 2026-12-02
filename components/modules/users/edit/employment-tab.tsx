@@ -64,8 +64,14 @@ export function EmploymentTab({ profile, onSaved }: EmploymentTabProps) {
     ]).finally(() => setIsLoadingLookups(false));
   }, []);
 
-  const { register, handleSubmit, reset, control, setValue } =
-    useForm<FormValues>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    setValue,
+    formState: { dirtyFields, isSubmitting },
+  } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       role: "",
@@ -92,7 +98,7 @@ export function EmploymentTab({ profile, onSaved }: EmploymentTabProps) {
         is_director: employment?.is_director ?? false,
       });
     }
-  }, [profile, employment, roles, positions, offices, departments, reset]);
+  }, [profile, employment, reset]);
 
   // The three role flags are mutually exclusive — selecting one clears the rest.
   const ROLE_FIELDS = ["is_manager", "is_accountant", "is_director"] as const;
@@ -100,16 +106,18 @@ export function EmploymentTab({ profile, onSaved }: EmploymentTabProps) {
     role: (typeof ROLE_FIELDS)[number],
     checked: boolean
   ) => {
-    ROLE_FIELDS.forEach((f) => setValue(f, f === role ? checked : false));
+    ROLE_FIELDS.forEach((f) => {
+      if (checked || f === role) {
+        setValue(f, f === role ? checked : false, { shouldDirty: true });
+      }
+    });
   };
 
   const onSubmit = async (data: FormValues) => {
+    if (isSubmitting) return;
     try {
-      // Everything on this tab is saved in a single write to /users/{uuid}
-      // (PUT via _method): role/email plus the full employment section. The
-      // dedicated /user-employments endpoint does NOT persist the manager/
-      // accountant/director flags, so the employment payload has to go through
-      // the user-update endpoint (same one create user uses).
+      // Omit untouched flags so saving another field cannot overwrite a role
+      // changed since this profile was loaded. Explicit false clears a flag.
       await userApi.updateUser(profile.uuid, {
         email: profile.email,
         role_uuid: data.role || (profile.roles?.[0]?.uuid ?? null),
@@ -118,9 +126,9 @@ export function EmploymentTab({ profile, onSaved }: EmploymentTabProps) {
           department_uuid: data.department || null,
           office_uuid: data.office_branch || null,
           joined_date: data.joined_date || null,
-          is_manager: data.is_manager,
-          is_accountant: data.is_accountant,
-          is_director: data.is_director,
+          ...(dirtyFields.is_manager ? { is_manager: data.is_manager } : {}),
+          ...(dirtyFields.is_accountant ? { is_accountant: data.is_accountant } : {}),
+          ...(dirtyFields.is_director ? { is_director: data.is_director } : {}),
         },
       });
       toast.success("Employment information updated successfully.");
@@ -274,6 +282,7 @@ export function EmploymentTab({ profile, onSaved }: EmploymentTabProps) {
             <div className="flex items-center gap-2">
               <Checkbox
                 id="is_manager"
+                disabled={isSubmitting}
                 checked={field.value}
                 onCheckedChange={(checked) =>
                   selectRole("is_manager", checked === true)
@@ -296,6 +305,7 @@ export function EmploymentTab({ profile, onSaved }: EmploymentTabProps) {
             <div className="flex items-center gap-2">
               <Checkbox
                 id="is_accountant"
+                disabled={isSubmitting}
                 checked={field.value}
                 onCheckedChange={(checked) =>
                   selectRole("is_accountant", checked === true)
@@ -318,6 +328,7 @@ export function EmploymentTab({ profile, onSaved }: EmploymentTabProps) {
             <div className="flex items-center gap-2">
               <Checkbox
                 id="is_director"
+                disabled={isSubmitting}
                 checked={field.value}
                 onCheckedChange={(checked) =>
                   selectRole("is_director", checked === true)

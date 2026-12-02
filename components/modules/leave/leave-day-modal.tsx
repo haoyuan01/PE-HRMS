@@ -17,6 +17,8 @@ function formatDate(value: string | null) {
 
 // Approval state derived from the manager/director action flags.
 function requestStatus(r: CalendarLeaveRequest) {
+  if (r.director_action_at && r.director_approved)
+    return { label: "Approved", className: "bg-emerald-500/10 text-emerald-600" };
   const rejected =
     (r.manager_action_at && !r.manager_approved) ||
     (r.director_action_at && !r.director_approved);
@@ -45,6 +47,7 @@ function Avatar({ user }: { user: CalendarLeaveRequest["user"] }) {
           fill
           className="object-cover"
           sizes="36px"
+          unoptimized
           onError={() => setImageFailed(true)}
         />
       ) : (

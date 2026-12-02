@@ -1,9 +1,9 @@
 import { apiClient } from "@/lib/api/client";
 import { downloadBlobResponse } from "@/lib/api/download";
+import { approvedLeaveCalendar, type CalendarLeaveDate } from "@/lib/leave-calendar";
 import type { Pagination } from "@/types/user";
 import type {
   CalendarDaySummary,
-  CalendarSummaryResponse,
   LeaveRequest,
   LeaveRequestDetail,
   LeaveStatusSummary,
@@ -15,11 +15,11 @@ export interface LeaveRequestListResponse {
   pagination: Pagination;
 }
 
-// One leave day. `if_first_half` intentionally matches the backend's spelling.
+// One leave day, using the backend's request_dates field names.
 export interface LeaveRequestDate {
   date: string;
   is_half_day: boolean;
-  if_first_half: boolean;
+  is_first_half: boolean;
 }
 
 export interface LeaveRequestPayload {
@@ -39,11 +39,11 @@ export const leaveRequestApi = {
     startDate: string,
     endDate: string
   ): Promise<Record<string, CalendarDaySummary>> => {
-    const response = await apiClient.get<CalendarSummaryResponse>(
+    const response = await apiClient.get<{ data: Record<string, CalendarLeaveDate[]> | [] }>(
       "/leave-requests/calendar-summaries",
       { params: { start_date: startDate, end_date: endDate } }
     );
-    return response.data.data;
+    return approvedLeaveCalendar(response.data.data);
   },
 
   // Totals shown in the cards above the Leave Requests table. Takes the same
@@ -135,7 +135,7 @@ export const leaveRequestApi = {
     data.request_dates.forEach((d, i) => {
       formData.append(`request_dates[${i}][date]`, d.date);
       formData.append(`request_dates[${i}][is_half_day]`, d.is_half_day ? "1" : "0");
-      formData.append(`request_dates[${i}][if_first_half]`, d.if_first_half ? "1" : "0");
+      formData.append(`request_dates[${i}][is_first_half]`, d.is_first_half ? "1" : "0");
     });
     if (data.handover_by_uuid)
       formData.append("handover_by_uuid", data.handover_by_uuid);

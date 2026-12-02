@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
+import { ImageWithFallback } from "@/components/common/image-with-fallback";
 import {
   X,
   CalendarDays,
@@ -63,7 +63,7 @@ export function AnnouncementDetailModal({
           {/* Image header: full image at its natural height, never cropped */}
           <div className="relative w-full bg-surface-container-high">
             {mainImage ? (
-              <Image
+              <ImageWithFallback
                 src={mainImage}
                 alt={announcement.name}
                 width={0}
@@ -125,7 +125,7 @@ export function AnnouncementDetailModal({
                     }`}
                   >
                     {img.image_path && (
-                      <Image
+                      <ImageWithFallback
                         src={img.image_path}
                         alt=""
                         fill

@@ -50,11 +50,13 @@ function ReviewDecisionBar({
   approved,
   role,
   name,
+  position,
   actionAt,
 }: {
   approved: boolean;
   role: "Handover Person" | "Manager" | "Director";
   name: string;
+  position?: string | null;
   actionAt: string;
 }) {
   return (
@@ -71,7 +73,9 @@ function ReviewDecisionBar({
         <X className="h-4 w-4 shrink-0" />
       )}
       <span>
-        {approved ? "Approved" : "Rejected"} by {role}, <strong>{name}</strong> on{" "}
+        {approved ? "Approved" : "Rejected"} by <strong>{name}</strong>
+        {position && <span className="font-normal"> - {position}</span>}{" "}
+        <span className="font-normal opacity-80">({role})</span> on{" "}
         <time dateTime={actionAt}>{formatDate(actionAt)}</time>
       </span>
     </div>
@@ -382,6 +386,7 @@ function LeaveDetailContent() {
                   actionAt={leave.handover_action_at}
                   role="Handover Person"
                   name={personName(leave.handover_by) ?? "—"}
+                  position={leave.handover_by?.employment?.position?.name}
                 />
               )}
               {leave.manager_action_at && (
@@ -389,6 +394,7 @@ function LeaveDetailContent() {
                   approved={leave.manager_approved}
                   actionAt={leave.manager_action_at}
                   role="Manager"
+                  position={(leave.manager_action_by ?? leave.manager_approver)?.employment?.position?.name}
                   name={
                     personName(leave.manager_action_by) ??
                     personName(leave.manager_approver) ??
@@ -402,6 +408,7 @@ function LeaveDetailContent() {
                   actionAt={leave.director_action_at}
                   role="Director"
                   name={personName(leave.director_action_by) ?? "—"}
+                  position={leave.director_action_by?.employment?.position?.name}
                 />
               )}
             </div>

@@ -47,6 +47,7 @@ function Avatar({ user }: { user: PayrollUser }) {
           fill
           className="object-cover"
           sizes="36px"
+          unoptimized
           onError={() => setFailed(true)}
         />
       ) : (

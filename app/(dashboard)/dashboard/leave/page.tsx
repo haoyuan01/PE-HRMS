@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { Search } from "lucide-react";
 import { useLeaveEntitlements } from "@/hooks/useLeaveEntitlements";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -42,21 +42,27 @@ export default function LeaveEntitlementPage() {
     Record<string, CalendarDaySummary>
   >({});
   const [calendarLoading, setCalendarLoading] = useState(false);
+  const [calendarError, setCalendarError] = useState<string | null>(null);
+  const calendarRequest = useRef(0);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [editUser, setEditUser] = useState<LeaveEntitlementUser | null>(null);
 
   // Fetch the attendance summary for the calendar's visible month.
   const handleMonthChange = useCallback(
     async (startDate: string, endDate: string) => {
+      const requestId = ++calendarRequest.current;
       setCalendarLoading(true);
+      setCalendarError(null);
+      setSummaries({});
+      setSelectedDate(null);
       try {
-        setSummaries(
-          await leaveRequestApi.getCalendarSummaries(startDate, endDate)
-        );
+        const result = await leaveRequestApi.getCalendarSummaries(startDate, endDate);
+        if (requestId === calendarRequest.current) setSummaries(result);
       } catch {
-        setSummaries({});
+        if (requestId === calendarRequest.current)
+          setCalendarError("Could not load approved leaves. Switch months to try again.");
       } finally {
-        setCalendarLoading(false);
+        if (requestId === calendarRequest.current) setCalendarLoading(false);
       }
     },
     []
@@ -67,7 +73,7 @@ export default function LeaveEntitlementPage() {
     const events: Record<string, AttendanceEvent[]> = {};
     for (const [date, summary] of Object.entries(summaries)) {
       if (summary.total > 0) {
-        events[date] = [{ label: `${summary.total} On Leave`, tone: "amber" }];
+        events[date] = [{ label: `${summary.total} On Leave`, tone: "green" }];
       }
     }
     return events;
@@ -99,6 +105,13 @@ export default function LeaveEntitlementPage() {
         onMonthChange={handleMonthChange}
         onDayClick={setSelectedDate}
       />
+      <p role={calendarError ? "alert" : undefined} className={`text-sm ${calendarError ? "text-ds-error" : "text-on-surface-variant"}`}>
+        {calendarError ?? (calendarLoading
+          ? "Loading approved leaves…"
+          : Object.keys(summaries).length === 0
+            ? "No director-approved leaves this month."
+            : "Showing director-approved leaves. Select a day to view staff details.")}
+      </p>
 
       {/* Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

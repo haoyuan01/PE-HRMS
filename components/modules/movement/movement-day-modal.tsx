@@ -34,6 +34,7 @@ function Avatar({ user }: { user: MovementUser | null }) {
           fill
           className="object-cover"
           sizes="32px"
+          unoptimized
           onError={() => setFailed(true)}
         />
       ) : (

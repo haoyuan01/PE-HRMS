@@ -25,7 +25,7 @@ export interface LeaveEntitlement {
   carried_forward_days: string;
   carry_forward_expiry_date: string | null;
   is_active: boolean;
-  leave_policy: LeavePolicy;
+  leave_policy: LeavePolicy | null;
   leave_entitlement_logs?: LeaveEntitlementLog[];
 }
 

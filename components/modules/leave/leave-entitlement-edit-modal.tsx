@@ -102,16 +102,20 @@ export function LeaveEntitlementEditModal({
   // Look up the user's entitlement for a given policy uuid.
   const entByPolicy = useMemo(
     () =>
-      new Map(user.leave_entitlements.map((e) => [e.leave_policy.uuid, e])),
+      new Map((user.leave_entitlements ?? []).flatMap((e) =>
+        e.leave_policy ? [[e.leave_policy.uuid, e] as const] : []
+      )),
     [user]
   );
 
   // Default to the first policy the user actually has an entitlement for.
   const [policyUuid, setPolicyUuid] = useState(
-    () => user.leave_entitlements[0]?.leave_policy.uuid ?? policies[0]?.uuid ?? ""
+    () => (user.leave_entitlements ?? []).find((e) => e.leave_policy)?.leave_policy?.uuid ?? policies[0]?.uuid ?? ""
   );
 
   const entitlement = entByPolicy.get(policyUuid);
+  const allowedNegativeDays = Number(entitlement?.leave_policy?.allowed_negative_days ?? 0);
+  const minimumBalance = -Math.max(0, Number.isFinite(allowedNegativeDays) ? allowedNegativeDays : 0);
   const logs = entitlement?.leave_entitlement_logs ?? [];
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
 
@@ -136,11 +140,16 @@ export function LeaveEntitlementEditModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!entitlement) return;
+    const balance = Number(form.balance_days);
+    if (!Number.isFinite(balance) || balance < minimumBalance) {
+      toast.error(`Balance cannot be less than ${minimumBalance} days for this leave policy.`);
+      return;
+    }
     setIsSaving(true);
     try {
       await leaveEntitlementApi.updateLeaveEntitlement(entitlement.uuid, {
         used_days: Number(form.used_days) || 0,
-        balance_days: Number(form.balance_days) || 0,
+        balance_days: balance,
         ...(form.carry_forward_expiry_date
           ? { carry_forward_expiry_date: form.carry_forward_expiry_date }
           : {}),
@@ -148,14 +157,18 @@ export function LeaveEntitlementEditModal({
       toast.success("Leave entitlement updated successfully.");
       onSaved();
     } catch (err) {
-      const message = axios.isAxiosError(err)
-        ? ((err.response?.data as { message?: unknown } | undefined)
-            ?.message as string | undefined)
+      const message: unknown = axios.isAxiosError(err)
+        ? (err.response?.data as { message?: unknown } | undefined)?.message
+        : undefined;
+      const validationMessage = message && typeof message === "object"
+        ? Object.values(message).flat().find((value) => typeof value === "string")
         : undefined;
       toast.error(
         typeof message === "string"
           ? message
-          : "Failed to update leave entitlement. Please try again."
+          : typeof validationMessage === "string"
+            ? validationMessage
+            : "Failed to update leave entitlement. Please try again."
       );
     } finally {
       setIsSaving(false);
@@ -214,9 +227,14 @@ export function LeaveEntitlementEditModal({
                   <Input
                     type="number"
                     step="any"
+                    min={minimumBalance}
                     value={form.balance_days}
+                    aria-describedby="balance-minimum"
                     onChange={(e) => setField("balance_days", e.target.value)}
                   />
+                  <p id="balance-minimum" className="text-xs text-on-surface-variant">
+                    Minimum balance: {minimumBalance} days.
+                  </p>
                 </div>
               </div>
               <div className="space-y-1.5">

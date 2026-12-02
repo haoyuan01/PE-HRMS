@@ -82,6 +82,7 @@ function Avatar({ user }: { user: CertificateUser }) {
           fill
           className="object-cover"
           sizes="36px"
+          unoptimized
           onError={() => setFailed(true)}
         />
       ) : (

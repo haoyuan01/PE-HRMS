@@ -86,10 +86,8 @@ export const userApi = {
     return response.data;
   },
 
-  // Updates only the employment relations (position/department/office/joined).
-  // The manager/accountant/director flags are NOT persisted here — they must go
-  // through updateUser (PUT /users/{uuid}), which is why the edit form sends the
-  // full employment payload there instead.
+  // Updates employment details without sending role flags. The backend must
+  // preserve omitted flags when the Account page saves these fields.
   updateEmployment: async (
     userUuid: string,
     data: {
@@ -107,9 +105,7 @@ export const userApi = {
   },
 
   // Updates the user record (role, email) and, optionally, the employment
-  // section. This hits PUT /users/{uuid} (via _method=PUT) — the same endpoint
-  // that create user uses — and is the only place the manager/accountant/
-  // director flags actually persist.
+  // section. This hits PUT /users/{uuid} (via _method=PUT).
   updateUser: async (
     uuid: string,
     data: {
@@ -137,8 +133,8 @@ export const userApi = {
       if (emp.department_uuid) formData.append("employment[department_uuid]", emp.department_uuid);
       if (emp.office_uuid) formData.append("employment[office_uuid]", emp.office_uuid);
       if (emp.joined_date) formData.append("employment[joined_date]", emp.joined_date);
-      // Flags are always sent (as "1"/"0") so unchecking one actually persists —
-      // a missing key would leave the previous value untouched.
+      // Only include supplied flags; "0" explicitly clears a flag while an
+      // omitted key preserves the current value on the backend.
       if (emp.is_manager != null) formData.append("employment[is_manager]", emp.is_manager ? "1" : "0");
       if (emp.is_accountant != null) formData.append("employment[is_accountant]", emp.is_accountant ? "1" : "0");
       if (emp.is_director != null) formData.append("employment[is_director]", emp.is_director ? "1" : "0");

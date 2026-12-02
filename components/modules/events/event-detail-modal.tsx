@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
+import { ImageWithFallback } from "@/components/common/image-with-fallback";
 import { X, MapPin, CalendarDays, ImageIcon } from "lucide-react";
 import { format } from "date-fns";
 import type { UpcomingEvent } from "@/types/event";
@@ -40,7 +40,7 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
         {/* Image header */}
         <div className="relative h-56 w-full shrink-0 bg-surface-container-high sm:h-64">
           {mainImage ? (
-            <Image
+            <ImageWithFallback
               src={mainImage}
               alt={event.name}
               fill
@@ -79,7 +79,7 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
                   }`}
                 >
                   {img.image_path && (
-                    <Image
+                    <ImageWithFallback
                       src={img.image_path}
                       alt=""
                       fill

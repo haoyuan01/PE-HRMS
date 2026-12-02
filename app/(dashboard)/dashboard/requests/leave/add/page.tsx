@@ -135,7 +135,7 @@ export default function AddLeaveRequestPage() {
         setEntitlements(list);
         const map: Record<string, string> = {};
         list.forEach((e) => {
-          map[e.leave_policy.uuid] = e.uuid;
+          if (e.leave_policy) map[e.leave_policy.uuid] = e.uuid;
         });
         setEntitlementByPolicy(map);
       })
@@ -282,7 +282,7 @@ export default function AddLeaveRequestPage() {
           request_dates: data.request_dates.map((d) => ({
             date: d.date,
             is_half_day: d.duration !== "full",
-            if_first_half: d.duration === "first_half",
+            is_first_half: d.duration === "first_half",
           })),
           ...(handoverRequired
             ? {
@@ -349,7 +349,7 @@ export default function AddLeaveRequestPage() {
                   className="rounded-2xl bg-surface-container-lowest p-5 shadow-[var(--shadow-ambient)]"
                 >
                   <p className="truncate text-xs font-medium uppercase tracking-widest text-on-surface-variant">
-                    {e.leave_policy.name}
+                    {e.leave_policy?.name ?? "Unavailable leave policy"}
                   </p>
                   <p className="mt-1 font-display text-3xl font-bold tracking-tight text-on-surface">
                     {Number(e.balance_days)}

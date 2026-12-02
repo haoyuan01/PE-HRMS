@@ -35,7 +35,14 @@ export default function LeaveFormPage() {
   const [tab, setTab] = useState<Tab>("my");
   const [page, setPage] = useState(1);
   const [isExportOpen, setIsExportOpen] = useState(false);
-  const [filters, setFilters] = useState<LeaveFilters>(DEFAULT_LEAVE_FILTERS);
+  const [filters, setFilters] = useState<LeaveFilters>(() => {
+    const now = new Date();
+    return {
+      ...DEFAULT_LEAVE_FILTERS,
+      month: String(now.getMonth() + 1),
+      year: String(now.getFullYear()),
+    };
+  });
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const monthYear = toMonthYear(filters);
   // The Status filter is for the Staff List only; My List never sends it.

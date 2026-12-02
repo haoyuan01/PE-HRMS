@@ -36,7 +36,7 @@ export function LeaveBalance() {
               className="rounded-2xl bg-surface-container-lowest p-5 shadow-[var(--shadow-ambient)]"
             >
               <p className="truncate text-xs font-medium uppercase tracking-widest text-on-surface-variant">
-                {e.leave_policy.name}
+                {e.leave_policy?.name ?? "Unavailable leave policy"}
               </p>
               <p className="mt-1 font-display text-3xl font-bold tracking-tight text-on-surface">
                 {Number(e.balance_days)}

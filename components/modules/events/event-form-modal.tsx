@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
+import { ImageWithFallback } from "@/components/common/image-with-fallback";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -338,7 +338,7 @@ export function EventFormModal({ event, onClose, onSaved }: EventFormModalProps)
                   className="relative h-20 w-28 overflow-hidden rounded-lg bg-surface-container-high"
                 >
                   {img.image_path && (
-                    <Image
+                    <ImageWithFallback
                       src={img.image_path}
                       alt="Event image"
                       fill
