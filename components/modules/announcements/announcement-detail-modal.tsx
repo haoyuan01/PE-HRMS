@@ -45,9 +45,9 @@ export function AnnouncementDetailModal({
     <div
       ref={overlayRef}
       onClick={(e) => e.target === overlayRef.current && onClose()}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm sm:p-6"
     >
-      <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl bg-surface-container-lowest shadow-[var(--shadow-ambient)]">
+      <div className="relative max-h-[92dvh] w-full max-w-7xl overflow-hidden rounded-2xl bg-surface-container-lowest shadow-[var(--shadow-ambient)]">
         {/* Close stays put while the content below scrolls. */}
         <button
           type="button"
@@ -59,7 +59,7 @@ export function AnnouncementDetailModal({
         </button>
 
         {/* Image and text scroll together, so a tall poster shows in full. */}
-        <div className="max-h-[90vh] overflow-y-auto">
+        <div className="max-h-[92dvh] overflow-y-auto">
           {/* Image header: full image at its natural height, never cropped */}
           <div className="relative w-full bg-surface-container-high">
             {mainImage ? (
@@ -68,8 +68,8 @@ export function AnnouncementDetailModal({
                 alt={announcement.name}
                 width={0}
                 height={0}
-                className="h-auto w-full"
-                sizes="(max-width: 640px) 100vw, 672px"
+                className="mx-auto block h-auto w-auto max-w-full"
+                sizes="(max-width: 640px) 100vw, 1280px"
               />
             ) : (
               <div className="flex h-56 w-full items-center justify-center text-on-surface-variant/40 sm:h-64">

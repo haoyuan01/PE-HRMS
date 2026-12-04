@@ -253,10 +253,22 @@ function LeaveDetailContent() {
                 </div>
               </div>
               <div className="space-y-2">
-                <p className={FIELD_LABEL}>Leave Balance</p>
-                <div className={FIELD_BOX}>{formatDays(leave.leave_entitlement?.balance_days)}</div>
+                <p className={FIELD_LABEL}>Available Balance</p>
+                <div className="flex min-h-[52px] items-center justify-between gap-3 rounded-xl border border-ds-primary/15 bg-gradient-to-r from-ds-primary/5 to-surface-container-lowest px-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-on-surface">
+                      {leave.leave_entitlement?.leave_policy?.name ?? "Leave entitlement"}
+                    </p>
+                    <p className="text-xs text-on-surface-variant">Remaining balance</p>
+                  </div>
+                  <span className="shrink-0 rounded-lg bg-ds-primary/10 px-3 py-1.5 font-display text-base font-bold text-ds-primary">
+                    {formatDays(leave.leave_entitlement?.balance_days)}
+                  </span>
+                </div>
               </div>
             </div>
+
+            <div className="mt-6 border-b border-outline-variant/30" />
 
             <div className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
               <div className="space-y-2">
