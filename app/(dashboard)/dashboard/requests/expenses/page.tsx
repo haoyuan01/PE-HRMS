@@ -21,6 +21,7 @@ import {
 } from "@/components/modules/requests/leave-filter-modal";
 
 type Tab = "my" | "staff";
+const LIST_STATE_KEY = "expense-claim-list-state";
 
 export default function ExpensesClaimFormPage() {
   const router = useRouter();
@@ -29,6 +30,13 @@ export default function ExpensesClaimFormPage() {
   const canViewStaff = useAuthStore(
     (s) => s.isManager || s.isAccountant || s.isDirector
   );
+  const isManager = useAuthStore((s) => s.isManager);
+  const isDirector = useAuthStore((s) => s.isDirector);
+  const defaultStaffStatus = isDirector
+    ? "pending_director_approval"
+    : isManager
+      ? "pending_manager_approval"
+      : "all";
   const [tab, setTab] = useState<Tab>("my");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -37,11 +45,34 @@ export default function ExpensesClaimFormPage() {
   const [filters, setFilters] = useState<LeaveFilters>(DEFAULT_LEAVE_FILTERS);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  // Open the tab requested via the URL (e.g. ?tab=staff from the dashboard).
+  // Restore the listing when returning from a detail page. The snapshot is
+  // written only when opening a detail and consumed once on return.
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get("tab");
-    if (t === "staff" || t === "my") setTab(t);
-  }, []);
+    const saved = sessionStorage.getItem(LIST_STATE_KEY);
+    if (saved) {
+      try {
+        const state = JSON.parse(saved);
+        if (state.tab === "staff" || state.tab === "my") setTab(state.tab);
+        if (Number.isInteger(state.page) && state.page > 0) setPage(state.page);
+        if (typeof state.search === "string") setSearch(state.search);
+        if (typeof state.searchInput === "string") setSearchInput(state.searchInput);
+        if (state.filters && typeof state.filters === "object") setFilters(state.filters);
+      } catch {
+        // Ignore a malformed saved snapshot and use the default listing state.
+      }
+      sessionStorage.removeItem(LIST_STATE_KEY);
+      return;
+    }
+
+    const requestedTab = new URLSearchParams(window.location.search).get("tab");
+    if (requestedTab === "staff" || requestedTab === "my") {
+      setTab(requestedTab);
+      setFilters((current) => ({
+        ...current,
+        status: requestedTab === "staff" ? defaultStaffStatus : "all",
+      }));
+    }
+  }, [defaultStaffStatus]);
 
   // Force My List when the user can't view the Staff List.
   const effectiveTab: Tab = canViewStaff ? tab : "my";
@@ -79,6 +110,10 @@ export default function ExpensesClaimFormPage() {
   const switchTab = (next: Tab) => {
     setTab(next);
     setPage(1);
+    setFilters((current) => ({
+      ...current,
+      status: next === "staff" ? defaultStaffStatus : "all",
+    }));
   };
 
   const handleSearch = (e: React.FormEvent) => {
@@ -204,11 +239,21 @@ export default function ExpensesClaimFormPage() {
             <ClaimTable
               claims={claims}
               isLoading={isLoading}
-              onView={(uuid) =>
+              onView={(uuid) => {
+                sessionStorage.setItem(
+                  LIST_STATE_KEY,
+                  JSON.stringify({
+                    tab: effectiveTab,
+                    page,
+                    search: searchInput.trim(),
+                    searchInput,
+                    filters,
+                  })
+                );
                 router.push(
                   `/dashboard/requests/expenses/detail?uuid=${uuid}&tab=${effectiveTab}`
-                )
-              }
+                );
+              }}
             />
             {pagination && pagination.total > 0 && (
               <TablePagination

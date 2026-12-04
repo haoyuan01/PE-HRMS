@@ -25,12 +25,20 @@ import { TablePagination } from "@/components/common/table-pagination";
 type Tab = "my" | "staff";
 
 const PAGE_SIZE = 15;
+const LIST_STATE_KEY = "leave-request-list-state";
 
 export default function LeaveFormPage() {
   const router = useRouter();
   // Managers and directors (general managers) get the Staff List; everyone
   // else only sees their own requests (My List).
   const canViewStaff = useAuthStore((s) => s.isManager || s.isDirector);
+  const isManager = useAuthStore((s) => s.isManager);
+  const isDirector = useAuthStore((s) => s.isDirector);
+  const defaultStaffStatus = isDirector
+    ? "pending_director_approved"
+    : isManager
+      ? "pending_manager_approved"
+      : "all";
 
   const [tab, setTab] = useState<Tab>("my");
   const [page, setPage] = useState(1);
@@ -63,11 +71,34 @@ export default function LeaveFormPage() {
     setPage(1);
   };
 
-  // Open the tab requested via the URL (e.g. ?tab=staff from the dashboard).
+  // Restore the listing when returning from a detail page. The snapshot is
+  // written only when opening a detail and consumed once on return.
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get("tab");
-    if (t === "staff" || t === "my") setTab(t);
-  }, []);
+    const saved = sessionStorage.getItem(LIST_STATE_KEY);
+    if (saved) {
+      try {
+        const state = JSON.parse(saved);
+        if (state.tab === "staff" || state.tab === "my") setTab(state.tab);
+        if (Number.isInteger(state.page) && state.page > 0) setPage(state.page);
+        if (typeof state.search === "string") setSearch(state.search);
+        if (typeof state.searchInput === "string") setSearchInput(state.searchInput);
+        if (state.filters && typeof state.filters === "object") setFilters(state.filters);
+      } catch {
+        // Ignore a malformed saved snapshot and use the default listing state.
+      }
+      sessionStorage.removeItem(LIST_STATE_KEY);
+      return;
+    }
+
+    const requestedTab = new URLSearchParams(window.location.search).get("tab");
+    if (requestedTab === "staff" || requestedTab === "my") {
+      setTab(requestedTab);
+      setFilters((current) => ({
+        ...current,
+        status: requestedTab === "staff" ? defaultStaffStatus : "all",
+      }));
+    }
+  }, [defaultStaffStatus]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -101,8 +132,10 @@ export default function LeaveFormPage() {
   const switchTab = (next: Tab) => {
     setTab(next);
     setPage(1);
-    // Drop the Staff-only status filter so it isn't silently kept for later.
-    if (next === "my") setFilters((f) => ({ ...f, status: "all" }));
+    setFilters((f) => ({
+      ...f,
+      status: next === "staff" ? defaultStaffStatus : "all",
+    }));
   };
 
   return (
@@ -220,11 +253,21 @@ export default function LeaveFormPage() {
               requests={requests}
               isLoading={isLoading}
               showStaff={effectiveTab === "staff"}
-              onView={(r) =>
+              onView={(r) => {
+                sessionStorage.setItem(
+                  LIST_STATE_KEY,
+                  JSON.stringify({
+                    tab: effectiveTab,
+                    page,
+                    search: searchInput.trim(),
+                    searchInput,
+                    filters,
+                  })
+                );
                 router.push(
                   `/dashboard/requests/leave/detail?uuid=${r.uuid}&tab=${effectiveTab}`
-                )
-              }
+                );
+              }}
             />
             {pagination && pagination.total > 0 && (
               <TablePagination
