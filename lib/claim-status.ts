@@ -47,7 +47,7 @@ export function claimStatus(claim: ClaimHeader): StatusBadge {
     case "director_rejected":
       return { label: "Director Rejected", className: RED };
     case "director_approved":
-      return { label: "Director Approved", className: PRIMARY };
+      return { label: "Director Approved", className: GREEN };
   }
 
   switch (claim.director_review_definition) {

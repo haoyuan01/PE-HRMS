@@ -51,12 +51,14 @@ function ReviewDecisionBar({
   role,
   name,
   position,
+  remark,
   actionAt,
 }: {
   approved: boolean;
   role: "Handover Person" | "Manager" | "Director";
   name: string;
   position?: string | null;
+  remark?: string | null;
   actionAt: string;
 }) {
   return (
@@ -72,15 +74,22 @@ function ReviewDecisionBar({
       ) : (
         <X className="h-4 w-4 shrink-0" />
       )}
-      <span>
-        {approved ? "Approved" : "Rejected"} by <strong>{name}</strong>
-        {position && <span className="font-normal"> - {position}</span>}{" "}
-        {role === "Handover Person" && (
-          <span className="font-normal opacity-80">({role})</span>
-        )}{" "}
-        on{" "}
-        <time dateTime={actionAt}>{formatDate(actionAt)}</time>
-      </span>
+      <div>
+        <p>
+          {approved ? "Approved" : "Rejected"} by <strong>{name}</strong>
+          {position && <span className="font-normal"> - {position}</span>}{" "}
+          {role === "Handover Person" && (
+            <span className="font-normal opacity-80">({role})</span>
+          )}{" "}
+          on{" "}
+          <time dateTime={actionAt}>{formatDate(actionAt)}</time>
+        </p>
+        {(role === "Manager" || role === "Director") && (
+          <p className="mt-1 text-sm font-normal">
+            {role} Remark: {remark?.trim() || "--"}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -398,6 +407,7 @@ function LeaveDetailContent() {
                   actionAt={leave.manager_action_at}
                   role="Manager"
                   position={(leave.manager_action_by ?? leave.manager_approver)?.employment?.position?.name}
+                  remark={leave.manager_remark}
                   name={
                     personName(leave.manager_action_by) ??
                     personName(leave.manager_approver) ??
@@ -412,6 +422,7 @@ function LeaveDetailContent() {
                   role="Director"
                   name={personName(leave.director_action_by) ?? "—"}
                   position={leave.director_action_by?.employment?.position?.name}
+                  remark={leave.director_remark}
                 />
               )}
             </div>
