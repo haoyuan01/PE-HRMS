@@ -75,7 +75,10 @@ function ReviewDecisionBar({
       <span>
         {approved ? "Approved" : "Rejected"} by <strong>{name}</strong>
         {position && <span className="font-normal"> - {position}</span>}{" "}
-        <span className="font-normal opacity-80">({role})</span> on{" "}
+        {role === "Handover Person" && (
+          <span className="font-normal opacity-80">({role})</span>
+        )}{" "}
+        on{" "}
         <time dateTime={actionAt}>{formatDate(actionAt)}</time>
       </span>
     </div>
