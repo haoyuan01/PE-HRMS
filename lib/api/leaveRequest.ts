@@ -74,6 +74,7 @@ export const leaveRequestApi = {
     show_all: boolean;
     month_year: string | null;
     status: string | null;
+    name?: string;
   }): Promise<LeaveRequestListResponse> => {
     const response = await apiClient.get<LeaveRequestListResponse>(
       "/leave-requests",
@@ -85,6 +86,7 @@ export const leaveRequestApi = {
           show_all: params.show_all ? 1 : 0,
           ...(params.month_year ? { month_year: params.month_year } : {}),
           ...(params.status ? { status: params.status } : {}),
+          ...(params.name ? { name: params.name } : {}),
         },
       }
     );

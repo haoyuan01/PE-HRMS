@@ -22,6 +22,7 @@ export const positionApi = {
 
   createPosition: async (data: {
     name: string;
+    is_manager: boolean;
     description?: string;
   }): Promise<void> => {
     await apiClient.post("/positions", data);
@@ -29,7 +30,7 @@ export const positionApi = {
 
   updatePosition: async (
     uuid: string,
-    data: { name: string; description?: string }
+    data: { name: string; is_manager: boolean; description?: string }
   ): Promise<void> => {
     await apiClient.put(`/positions/${uuid}`, data);
   },

@@ -7,7 +7,7 @@ import {
   type ColumnDef,
 } from "@tanstack/react-table";
 import { Pencil, Trash2 } from "lucide-react";
-import { NameDescriptionCard } from "@/components/modules/configuration/name-description-card";
+import { RecordCard } from "@/components/common/record-card";
 import type { Position } from "@/types/position";
 
 function formatName(name: string) {
@@ -37,6 +37,13 @@ const columns: ColumnDef<Position>[] = [
         <span className="text-on-surface-variant">—</span>
       );
     },
+  },
+  {
+    accessorKey: "is_manager",
+    header: "Manager Eligible",
+    cell: ({ row }) => row.original.is_manager ? (
+      <span className="inline-flex rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700">Yes</span>
+    ) : <span className="text-on-surface-variant">—</span>,
   },
   {
     id: "actions",
@@ -125,16 +132,23 @@ export function PositionTable({
       {/* Card list — phones and small tablets */}
       <div className="space-y-3 p-4 md:hidden">
         {positions.map((item) => (
-          <NameDescriptionCard
+          <RecordCard
             key={item.uuid}
-            name={formatName(item.name)}
-            description={item.description}
-            entityLabel="position"
-            canEdit={canEdit}
-            canDelete={canDelete}
-            onEdit={() => onEdit?.(item.uuid)}
-            onDelete={() => onDelete?.(item.uuid)}
-          />
+            title={<p className="truncate font-medium text-on-surface">{formatName(item.name)}</p>}
+            action={
+              <div className="flex gap-1">
+                {canEdit && <button onClick={() => onEdit?.(item.uuid)} className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high" title="Edit position"><Pencil className="h-4 w-4" /></button>}
+                {canDelete && <button onClick={() => onDelete?.(item.uuid)} className="rounded-lg p-1.5 text-on-surface-variant hover:bg-ds-error/10 hover:text-ds-error" title="Delete position"><Trash2 className="h-4 w-4" /></button>}
+              </div>
+            }
+          >
+            <div className="space-y-2">
+              <p className="line-clamp-2 break-words text-xs text-on-surface-variant">{item.description || "—"}</p>
+              <span className={`inline-flex rounded-full px-2.5 py-1 text-[0.65rem] font-medium ${item.is_manager ? "bg-emerald-500/10 text-emerald-700" : "bg-surface-container-low text-on-surface-variant"}`}>
+                {item.is_manager ? "Manager eligible" : "Not a manager"}
+              </span>
+            </div>
+          </RecordCard>
         ))}
       </div>
 
@@ -151,8 +165,10 @@ export function PositionTable({
                       header.column.id === "name"
                         ? "w-[24%] pl-12 pr-4 text-left"
                         : header.column.id === "description"
-                          ? "w-[60%] pl-4 pr-12 text-left"
-                          : "w-[16%] pl-4 pr-12 text-right"
+                          ? "w-[46%] pl-4 pr-4 text-left"
+                          : header.column.id === "is_manager"
+                            ? "w-[18%] px-4 text-center"
+                            : "w-[12%] pl-4 pr-12 text-right"
                     }`}
                   >
                     {header.isPlaceholder
@@ -180,6 +196,8 @@ export function PositionTable({
                         ? "pl-12 pr-4"
                         : cell.column.id === "actions"
                           ? "pl-4 pr-12"
+                          : cell.column.id === "is_manager"
+                            ? "px-4 text-center"
                           : "pl-4 pr-12"
                     }`}
                   >

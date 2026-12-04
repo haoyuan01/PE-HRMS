@@ -14,6 +14,7 @@ interface UseLeaveRequestsParams {
   month_year: string | null;
   /** Approval stage status, or null for every status. */
   status: string | null;
+  name?: string;
 }
 
 export function useLeaveRequests(params: UseLeaveRequestsParams) {
@@ -22,7 +23,7 @@ export function useLeaveRequests(params: UseLeaveRequestsParams) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const { page, size, show_all, month_year, status } = params;
+  const { page, size, show_all, month_year, status, name } = params;
 
   // Each fetch takes a number; only the latest one may update state, so a slow
   // My List response can't land on top of the Staff List (or vice versa).
@@ -39,6 +40,7 @@ export function useLeaveRequests(params: UseLeaveRequestsParams) {
         show_all,
         month_year,
         status,
+        name,
       });
       if (requestId !== latestRequest.current) return;
       setRequests(response.data);
@@ -49,7 +51,7 @@ export function useLeaveRequests(params: UseLeaveRequestsParams) {
     } finally {
       if (requestId === latestRequest.current) setIsLoading(false);
     }
-  }, [page, size, show_all, month_year, status]);
+  }, [page, size, show_all, month_year, status, name]);
 
   useEffect(() => {
     fetch();

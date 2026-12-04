@@ -16,6 +16,7 @@ const FIELD_LABEL =
 
 const schema = z.object({
   name: z.string().min(1, "Name is required"),
+  is_manager: z.boolean(),
   description: z.string(),
 });
 
@@ -47,14 +48,14 @@ export function PositionFormModal({
     formState: { errors },
   } = useForm<PositionFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: "", description: "" },
+    defaultValues: { name: "", is_manager: false, description: "" },
   });
 
   // Sync the form with the incoming values each time the modal opens so create
   // starts blank and edit is prefilled with the selected row.
   useEffect(() => {
     if (open) {
-      reset(defaultValues ?? { name: "", description: "" });
+      reset(defaultValues ?? { name: "", is_manager: false, description: "" });
     }
   }, [open, defaultValues, reset]);
 
@@ -91,6 +92,21 @@ export function PositionFormModal({
               <p className="text-xs text-ds-error">{errors.name.message}</p>
             )}
           </div>
+
+          {/* Manager eligibility */}
+          <label className="flex items-start gap-3 rounded-xl border border-outline-variant/30 bg-surface-container-low/50 p-4">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-[var(--ds-primary)]"
+              {...register("is_manager")}
+            />
+            <span>
+              <span className="block text-sm font-medium text-on-surface">Manager eligible</span>
+              <span className="mt-0.5 block text-xs text-on-surface-variant">
+                Users with this position can approve leave and expense claims.
+              </span>
+            </span>
+          </label>
 
           {/* Description */}
           <div className="space-y-2">

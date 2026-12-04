@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Download, SlidersHorizontal, X } from "lucide-react";
+import { Plus, Download, Search, SlidersHorizontal, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useLeaveRequests } from "@/hooks/useLeaveRequests";
@@ -34,6 +34,8 @@ export default function LeaveFormPage() {
 
   const [tab, setTab] = useState<Tab>("my");
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [filters, setFilters] = useState<LeaveFilters>(() => {
     const now = new Date();
@@ -67,6 +69,14 @@ export default function LeaveFormPage() {
     if (t === "staff" || t === "my") setTab(t);
   }, []);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput.trim());
+      setPage(1);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
   const effectiveTab: Tab = canViewStaff ? tab : "my";
 
   // The backend scopes both tabs from the token: show_all=1 is the Staff List,
@@ -77,6 +87,7 @@ export default function LeaveFormPage() {
     show_all: effectiveTab === "staff",
     month_year: monthYear,
     status,
+    name: search || undefined,
   });
 
   // Status summary cards — managers/directors only. Same tab and month as
@@ -178,6 +189,18 @@ export default function LeaveFormPage() {
       {canViewStaff && (
         <LeaveStatusCards summary={summary} isLoading={summaryLoading} />
       )}
+
+      {/* Search applicants by name or email */}
+      <div className="relative w-full sm:max-w-sm">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-on-surface-variant" />
+        <input
+          type="search"
+          placeholder="Search by name or email..."
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          className="h-9 w-full rounded-lg border-0 bg-surface-container-low pl-9 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/50 transition-all focus:outline-none focus:ring-1 focus:ring-ds-primary/30"
+        />
+      </div>
 
       {/* Table Card */}
       <div className="rounded-2xl bg-surface-container-lowest shadow-[var(--shadow-ambient)]">

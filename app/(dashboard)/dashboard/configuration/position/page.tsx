@@ -67,6 +67,7 @@ export default function PositionPage() {
     try {
       const payload = {
         name: values.name,
+        is_manager: values.is_manager,
         description: values.description || undefined,
       };
       if (editPosition) {
@@ -172,6 +173,7 @@ export default function PositionPage() {
           editPosition
             ? {
                 name: editPosition.name,
+                is_manager: editPosition.is_manager,
                 description: editPosition.description ?? "",
               }
             : undefined
