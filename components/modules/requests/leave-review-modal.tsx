@@ -78,17 +78,18 @@ export function LeaveReviewModal({
             htmlFor="review_remark"
             className="text-xs font-medium uppercase tracking-widest text-on-surface-variant"
           >
-            Remark
+            Remark (optional)
           </label>
           <textarea
             id="review_remark"
             rows={4}
             value={remark}
             onChange={(e) => setRemark(e.target.value)}
+            maxLength={2000}
             placeholder={
               approve
-                ? "Add an optional note for the applicant..."
-                : "Explain why this request is rejected..."
+                ? "Enter a remark for this approval..."
+                : "Enter a remark explaining this rejection..."
             }
             className="w-full rounded-lg border-0 bg-surface-container-low px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus-visible:bg-surface-container-lowest focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ds-primary/30 transition-all"
           />

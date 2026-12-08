@@ -77,7 +77,6 @@ const schema = z.object({
   resume_date: z.string().min(1, "Date of resume is required"),
   reason: z.string().min(1, "Reason is required"),
   handover_uuid: z.string(),
-  handover_remark: z.string(),
   request_dates: z
     .array(
       z.object({
@@ -160,7 +159,6 @@ export default function AddLeaveRequestPage() {
       resume_date: "",
       reason: "",
       handover_uuid: "",
-      handover_remark: "",
       request_dates: [],
     },
   });
@@ -252,10 +250,6 @@ export default function AddLeaveRequestPage() {
       });
       return;
     }
-    if (handoverRequired && !data.handover_remark) {
-      setError("handover_remark", { message: "Handover remark is required" });
-      return;
-    }
     if (requiresAttachment && !attachment) {
       setAttachmentError(true);
       toast.error("This leave type requires a supporting document.");
@@ -287,7 +281,6 @@ export default function AddLeaveRequestPage() {
           ...(handoverRequired
             ? {
                 handover_by_uuid: data.handover_uuid,
-                handover_remark: data.handover_remark,
               }
             : {}),
         },
@@ -618,27 +611,6 @@ export default function AddLeaveRequestPage() {
               {errors.handover_uuid && (
                 <p className="text-xs text-ds-error">
                   {errors.handover_uuid.message}
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Handover Remark — paired with the handover person */}
-          {handoverRequired && (
-            <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="handover_remark" className={FIELD_LABEL}>
-                Handover Remark *
-              </Label>
-              <textarea
-                id="handover_remark"
-                rows={3}
-                placeholder="Describe what will be handed over during your leave..."
-                className="w-full rounded-lg border-0 bg-surface-container-low px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus-visible:bg-surface-container-lowest focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ds-primary/30 transition-all"
-                {...register("handover_remark")}
-              />
-              {errors.handover_remark && (
-                <p className="text-xs text-ds-error">
-                  {errors.handover_remark.message}
                 </p>
               )}
             </div>
