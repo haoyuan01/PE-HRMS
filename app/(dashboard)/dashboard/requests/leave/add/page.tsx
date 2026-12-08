@@ -77,6 +77,7 @@ const schema = z.object({
   resume_date: z.string().min(1, "Date of resume is required"),
   reason: z.string().min(1, "Reason is required"),
   handover_uuid: z.string(),
+  handover_remark: z.string(),
   request_dates: z
     .array(
       z.object({
@@ -159,6 +160,7 @@ export default function AddLeaveRequestPage() {
       resume_date: "",
       reason: "",
       handover_uuid: "",
+      handover_remark: "",
       request_dates: [],
     },
   });
@@ -281,6 +283,7 @@ export default function AddLeaveRequestPage() {
           ...(handoverRequired
             ? {
                 handover_by_uuid: data.handover_uuid,
+                handover_remark: data.handover_remark,
               }
             : {}),
         },
@@ -613,6 +616,22 @@ export default function AddLeaveRequestPage() {
                   {errors.handover_uuid.message}
                 </p>
               )}
+            </div>
+          )}
+
+          {/* Applicant's handover instructions for the selected handover PIC */}
+          {handoverRequired && (
+            <div className="space-y-2 md:col-span-2">
+              <Label htmlFor="handover_remark" className={FIELD_LABEL}>
+                Handover Remark
+              </Label>
+              <textarea
+                id="handover_remark"
+                rows={3}
+                placeholder="Add handover details for the handover person..."
+                className="w-full rounded-lg border-0 bg-surface-container-low px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus-visible:bg-surface-container-lowest focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ds-primary/30 transition-all"
+                {...register("handover_remark")}
+              />
             </div>
           )}
 

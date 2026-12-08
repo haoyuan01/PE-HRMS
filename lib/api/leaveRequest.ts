@@ -30,6 +30,7 @@ export interface LeaveRequestPayload {
   reason: string;
   request_dates: LeaveRequestDate[];
   handover_by_uuid?: string;
+  handover_remark?: string;
 }
 
 export const leaveRequestApi = {
@@ -140,6 +141,8 @@ export const leaveRequestApi = {
     });
     if (data.handover_by_uuid)
       formData.append("handover_by_uuid", data.handover_by_uuid);
+    if (data.handover_remark)
+      formData.append("handover_remark", data.handover_remark);
     if (attachment) formData.append("attachment", attachment);
     formData.append("_method", "POST");
 
