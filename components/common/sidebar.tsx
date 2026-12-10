@@ -87,7 +87,7 @@ const navItems: NavItem[] = [
       { label: "Branch Office", href: "/dashboard/configuration/branch-office", permission: "office_read" },
       { label: "Movement Type", href: "/dashboard/configuration/movement-type" },
       { label: "Leave Policy", href: "/dashboard/configuration/leave-policy", permission: "leave_policy_read" },
-      { label: "Claim Policy", href: "/dashboard/configuration/claim-policy" },
+      { label: "Claim Policy", href: "/dashboard/configuration/claim-policy", permission: "claim_policy_read" },
     ],
   },
 ];
