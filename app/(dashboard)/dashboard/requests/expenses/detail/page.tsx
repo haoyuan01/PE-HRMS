@@ -358,7 +358,7 @@ function ClaimDetailContent() {
                 <p className={FIELD_LABEL}>Date of Application</p>
                 <div className={FIELD_BOX}>
                   {claim.created_at
-                    ? format(new Date(claim.created_at), "dd/MM/yyyy")
+                    ? format(new Date(claim.created_at), "dd MMM yyyy")
                     : "—"}
                 </div>
               </div>
