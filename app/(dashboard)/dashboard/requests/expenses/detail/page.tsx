@@ -344,16 +344,14 @@ function ClaimDetailContent() {
                   </div>
                 </div>
               )}
-              {fromStaffList && (
-                <div className="space-y-2">
-                  <p className={FIELD_LABEL}>Claim submitted at</p>
-                  <div className={FIELD_BOX}>
-                    {claim.created_at
-                      ? format(new Date(claim.created_at), "dd/MM/yyyy, hh:mm a")
-                      : "—"}
-                  </div>
+              <div className="space-y-2">
+                <p className={FIELD_LABEL}>Claim submitted at</p>
+                <div className={FIELD_BOX}>
+                  {claim.created_at
+                    ? format(new Date(claim.created_at), "dd/MM/yyyy, hh:mm a")
+                    : "—"}
                 </div>
-              )}
+              </div>
               <div className="space-y-2">
                 <p className={FIELD_LABEL}>Manager for Approval</p>
                 <div className={FIELD_BOX}>
