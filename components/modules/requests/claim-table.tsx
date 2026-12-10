@@ -17,10 +17,17 @@ import {
 import type { ClaimHeader } from "@/types/claim";
 import { claimStatus } from "@/lib/claim-status";
 
-function formatAmount(amount: string) {
+function formatAmount(amount: string | number) {
   const value = Number(amount);
   if (Number.isNaN(value)) return `RM ${amount}`;
   return `RM ${value.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function hasAdjustedPayableAmount(claim: ClaimHeader) {
+  return Boolean(claim.director_reviewed_at) && (
+    claim.status === "director_partially_approved" ||
+    Number(claim.payable_amount ?? 0) < Number(claim.total_amount)
+  );
 }
 
 function ClaimantAvatar({
@@ -81,9 +88,16 @@ const columns: ColumnDef<ClaimHeader>[] = [
   },
   {
     accessorKey: "total_amount",
-    header: "Total",
+    header: "Claim Total",
     cell: ({ row }) => (
-      <span className="text-on-surface">{formatAmount(row.original.total_amount)}</span>
+      <div>
+        <span className="text-on-surface">{formatAmount(row.original.total_amount)}</span>
+        {hasAdjustedPayableAmount(row.original) && (
+          <span className="mt-1 block text-xs font-medium text-emerald-700">
+            Payable: {formatAmount(row.original.payable_amount ?? 0)}
+          </span>
+        )}
+      </div>
     ),
   },
   {
@@ -158,10 +172,16 @@ function ClaimCard({
     >
       <RecordCardFields>
         <RecordCardField
-          label="Total"
+          label="Claim Total"
           value={formatAmount(claim.total_amount)}
-          wide
         />
+        {hasAdjustedPayableAmount(claim) && (
+          <RecordCardField
+            label="Payable"
+            value={formatAmount(claim.payable_amount ?? 0)}
+            wide
+          />
+        )}
       </RecordCardFields>
     </RecordCard>
   );

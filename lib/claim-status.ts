@@ -13,6 +13,7 @@ export const CLAIM_STATUS_OPTIONS: { value: string; label: string }[] = [
   { value: "pending_manager_reviewed", label: "Pending Manager Reviewed" },
   { value: "pending_director_approval", label: "Pending Director Approval" },
   { value: "director_rejected", label: "Director Rejected" },
+  { value: "director_partially_approved", label: "Director Partially Approved" },
   { value: "director_approved", label: "Director Approved" },
   { value: "pending_director_review", label: "Pending Director Review" },
 ];
@@ -22,11 +23,12 @@ const PRIMARY = "bg-ds-primary/10 text-ds-primary";
 const RED = "bg-ds-error/10 text-ds-error";
 const BLUE = "bg-sky-500/10 text-sky-600";
 const AMBER = "bg-amber-500/10 text-amber-600";
+const PARTIAL = "bg-amber-500/10 text-amber-700";
 
 /**
  * Claim status from the backend's current stage, with legacy definition fallback. Flow:
  * manager reviews → director (General Manager) reviews → accountant pays.
- * A manager rejection is final: the claim never reaches the director.
+ * Manager and director outcomes reflect the configured claim policy.
  *
  * Falls back to the older fields for responses without the definitions.
  */
@@ -46,11 +48,15 @@ export function claimStatus(claim: ClaimHeader): StatusBadge {
       return { label: "Pending Director Review", className: BLUE };
     case "director_rejected":
       return { label: "Director Rejected", className: RED };
+    case "director_partially_approved":
+      return { label: "Director Partially Approved", className: PARTIAL };
     case "director_approved":
       return { label: "Director Approved", className: GREEN };
   }
 
   switch (claim.director_review_definition) {
+    case "director_partially_approved":
+      return { label: "Partially Approved", className: PARTIAL };
     case "director_approved":
       return { label: "Approved", className: PRIMARY };
     case "director_rejected":
@@ -61,6 +67,7 @@ export function claimStatus(claim: ClaimHeader): StatusBadge {
     case "manager_rejected":
       return { label: "Rejected by Manager", className: RED };
     case "manager_reviewed":
+    case "manager_approved":
       return { label: "Pending GM Review", className: BLUE };
     case "manager_pending_review":
       return { label: "Pending Manager Reviewed", className: AMBER };
@@ -75,7 +82,7 @@ export function claimStatus(claim: ClaimHeader): StatusBadge {
   return { label: "Pending Manager Reviewed", className: AMBER };
 }
 
-/** True once the manager rejected the claim — it stops there. */
+/** True when the configured manager rule marks the claim rejected. */
 export function isManagerRejected(claim: ClaimHeader): boolean {
   return claim.manager_review_definition === "manager_rejected";
 }

@@ -23,7 +23,7 @@ const FIELD_BOX =
 
 const LIST_ROUTE = "/dashboard/requests/expenses";
 
-function formatAmount(amount: string) {
+function formatAmount(amount: string | number) {
   const value = Number(amount);
   if (Number.isNaN(value)) return `RM ${amount}`;
   return `RM ${value.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -276,9 +276,15 @@ function ClaimDetailContent() {
   const isOwnClaim = claim?.user?.uuid === currentUserUuid;
   const canApprove = isManager && !isOwnClaim;
   // Directors (General Managers) review items with their own approve/reject.
-  // A manager rejection is final — the claim never reaches the director.
+  // The backend's manager policy determines whether a rejected claim proceeds.
   const canDirectorReview =
     isDirector && !isOwnClaim && !(claim && isManagerRejected(claim));
+  const showPayableSummary = Boolean(claim?.director_reviewed_at) && Boolean(
+    claim && (
+      claim.status === "director_partially_approved" ||
+      Number(claim.payable_amount ?? 0) < Number(claim.total_amount)
+    )
+  );
 
   return (
     <div className="space-y-6">
@@ -360,6 +366,31 @@ function ClaimDetailContent() {
               </div>
             </div>
           </section>
+
+          {showPayableSummary && (
+            <section className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5 shadow-[var(--shadow-ambient)] sm:p-6">
+              <p className="text-xs font-semibold uppercase tracking-widest text-amber-700">
+                {claim.status === "director_partially_approved"
+                  ? "Partially Approved"
+                  : "Payment Eligibility"}
+              </p>
+              <div className="mt-3 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <h2 className="font-display text-lg font-semibold text-on-surface">
+                    Payable amount
+                  </h2>
+                  <p className="mt-1 text-sm text-on-surface-variant">
+                    {claim.status === "director_rejected"
+                      ? "The claim was rejected, so no amount is payable."
+                      : "Only director-approved items are included in the payable amount."}
+                  </p>
+                </div>
+                <p className="text-2xl font-bold tracking-tight text-emerald-700">
+                  {formatAmount(claim.payable_amount ?? 0)}
+                </p>
+              </div>
+            </section>
+          )}
 
           {/* Expenses Items */}
           <section className="rounded-2xl bg-surface-container-lowest p-4 shadow-[var(--shadow-ambient)] sm:p-6">

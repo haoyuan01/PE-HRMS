@@ -7,10 +7,12 @@ import { toast } from "sonner";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useClaimHeaders } from "@/hooks/useClaimHeaders";
 import { claimApi } from "@/lib/api/claim";
+import { claimPolicyApi } from "@/lib/api/claimPolicy";
 import { ClaimTable } from "@/components/modules/requests/claim-table";
 import { ExportModal } from "@/components/modules/requests/export-modal";
 import { TablePagination } from "@/components/common/table-pagination";
 import { CLAIM_STATUS_OPTIONS } from "@/lib/claim-status";
+import type { ClaimPolicy } from "@/types/claim-policy";
 // The Leave filter modal is reused with Month/Year hidden and the claim
 // status values.
 import {
@@ -44,6 +46,22 @@ export default function ExpensesClaimFormPage() {
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [filters, setFilters] = useState<LeaveFilters>(DEFAULT_LEAVE_FILTERS);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [claimPolicy, setClaimPolicy] = useState<ClaimPolicy | null>(null);
+
+  useEffect(() => {
+    claimPolicyApi.get().then(setClaimPolicy).catch(() => setClaimPolicy(null));
+  }, []);
+
+  useEffect(() => {
+    if (!claimPolicy || claimPolicy.director_rejection_rule === "all_rejected") return;
+    // A saved list state can contain this filter from an earlier policy setup.
+    // Keep it only while the current policy can produce partial approvals.
+    setFilters((current) =>
+      current.status === "director_partially_approved"
+        ? { ...current, status: "all" }
+        : current
+    );
+  }, [claimPolicy]);
 
   // Restore the listing when returning from a detail page. The snapshot is
   // written only when opening a detail and consumed once on return.
@@ -79,8 +97,13 @@ export default function ExpensesClaimFormPage() {
 
   // The Status filter applies to both tabs and is kept when switching.
   const status = toStatus(filters);
+  const claimStatusOptions = CLAIM_STATUS_OPTIONS.filter(
+    (option) =>
+      option.value !== "director_partially_approved" ||
+      claimPolicy?.director_rejection_rule === "all_rejected"
+  );
   const statusChip = status
-    ? CLAIM_STATUS_OPTIONS.find((o) => o.value === filters.status)?.label ?? status
+    ? claimStatusOptions.find((o) => o.value === filters.status)?.label ?? status
     : null;
 
   // A new filter is a new result set, so go back to its first page.
@@ -273,7 +296,7 @@ export default function ExpensesClaimFormPage() {
         <LeaveFilterModal
           showStatus
           showPeriod={false}
-          statusOptions={CLAIM_STATUS_OPTIONS}
+          statusOptions={claimStatusOptions}
           onClose={() => setIsFilterOpen(false)}
           initialFilters={filters}
           onApply={(next) => {

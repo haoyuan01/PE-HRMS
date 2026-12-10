@@ -32,15 +32,17 @@ export type ClaimItemDirectorDefinition =
   | "director_rejected"
   | "director_pending";
 
-/** manager_rejected = done, at least one item rejected (final, no director). */
+/** Manager's claim-level outcome, based on the configured rejection rule. */
 export type ClaimManagerReviewDefinition =
   | "manager_pending_review"
   | "manager_rejected"
+  | "manager_approved"
   | "manager_reviewed";
 
 export type ClaimDirectorReviewDefinition =
   | "director_pending_review"
   | "director_rejected"
+  | "director_partially_approved"
   | "director_approved";
 
 export type ClaimStatus =
@@ -49,6 +51,7 @@ export type ClaimStatus =
   | "pending_manager_reviewed"
   | "pending_director_approval"
   | "director_rejected"
+  | "director_partially_approved"
   | "director_approved"
   | "pending_director_review";
 
@@ -58,6 +61,7 @@ export interface ClaimHeader {
   name: string;
   remark: string | null;
   total_amount: string;
+  payable_amount: string | number | null;
   start_date: string | null;
   end_date: string | null;
   approved_at: string | null;
