@@ -344,6 +344,16 @@ function ClaimDetailContent() {
                   </div>
                 </div>
               )}
+              {!fromStaffList && (
+                <div className="space-y-2">
+                  <p className={FIELD_LABEL}>Manager for Approval</p>
+                  <div className={FIELD_BOX}>
+                    {claim.manager_approver?.personal?.full_name ??
+                      claim.manager_approver?.email ??
+                      "—"}
+                  </div>
+                </div>
+              )}
               <div className="space-y-2">
                 <p className={FIELD_LABEL}>Claim submitted at</p>
                 <div className={FIELD_BOX}>
@@ -352,15 +362,17 @@ function ClaimDetailContent() {
                     : "—"}
                 </div>
               </div>
-              <div className="space-y-2">
-                <p className={FIELD_LABEL}>Manager for Approval</p>
-                <div className={FIELD_BOX}>
-                  {claim.manager_approver?.personal?.full_name ??
-                    claim.manager_approver?.email ??
-                    "—"}
+              {fromStaffList && (
+                <div className="space-y-2">
+                  <p className={FIELD_LABEL}>Manager for Approval</p>
+                  <div className={FIELD_BOX}>
+                    {claim.manager_approver?.personal?.full_name ??
+                      claim.manager_approver?.email ??
+                      "—"}
+                  </div>
                 </div>
-              </div>
-              <div className="space-y-2">
+              )}
+              <div className="space-y-2 md:col-span-2">
                 <p className={FIELD_LABEL}>Travel Location</p>
                 <div className={FIELD_BOX}>{claim.name}</div>
               </div>
