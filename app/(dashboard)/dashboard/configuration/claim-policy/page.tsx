@@ -170,7 +170,7 @@ export default function ClaimPolicyPage() {
               <Toggle
                 checked={policy.notify_accountants_after_director_approval}
                 onChange={(value) => update("notify_accountants_after_director_approval", value)}
-                label="CC all accounts when the claim is approved"
+                label="CC all accounts when the claim is approved or partially approved"
               />
             </div>
             <div className="border-t border-outline-variant/30">
