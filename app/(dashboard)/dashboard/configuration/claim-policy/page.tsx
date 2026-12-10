@@ -108,33 +108,32 @@ export default function ClaimPolicyPage() {
           <section className="rounded-2xl bg-surface-container-lowest p-5 shadow-[var(--shadow-ambient)] sm:p-6">
             <h2 className="font-semibold text-on-surface">Manager decisions</h2>
             <p className="mt-1 text-sm text-on-surface-variant">
-              These rules apply only to the manager stage and are independent of the director threshold below. To forward mixed decisions, reject only when all items are rejected; choose Continue to Director to always forward, even if all items are rejected.
+              Choose how many rejected items are needed for the manager to reject the whole claim. The director has a separate threshold below.
             </p>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <label className="space-y-2 text-sm font-medium text-on-surface">
-                Reject the claim when
-                <select
-                  value={policy.manager_rejection_rule}
-                  onChange={(event) => update("manager_rejection_rule", event.target.value as ClaimPolicy["manager_rejection_rule"])}
-                  className="h-10 w-full rounded-lg border-0 bg-surface-container-low px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ds-primary/30"
-                >
-                  <option value="any_rejected">At least one item is rejected</option>
-                  <option value="all_rejected">All items are rejected</option>
-                </select>
-              </label>
-              <label className="space-y-2 text-sm font-medium text-on-surface">
-                If threshold is reached
-                <select
-                  value={policy.manager_rejection_action}
-                  onChange={(event) => update("manager_rejection_action", event.target.value as ClaimPolicy["manager_rejection_action"])}
-                  className="h-10 w-full rounded-lg border-0 bg-surface-container-low px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ds-primary/30"
-                >
-                  <option value="reject_claim">Reject claim and stop approval</option>
-                  <option value="send_to_director">Continue to director review</option>
-                </select>
-              </label>
-            </div>
-            <p className="mt-4 rounded-xl bg-surface-container-low p-4 text-sm leading-relaxed text-on-surface-variant">
+            <label className="mt-5 block max-w-md space-y-2 text-sm font-medium text-on-surface">
+              Reject the claim when
+              <select
+                value={policy.manager_rejection_rule}
+                onChange={(event) => update("manager_rejection_rule", event.target.value as ClaimPolicy["manager_rejection_rule"])}
+                className="h-10 w-full rounded-lg border-0 bg-surface-container-low px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ds-primary/30"
+              >
+                <option value="any_rejected">At least one item is rejected</option>
+                <option value="all_rejected">All items are rejected</option>
+              </select>
+            </label>
+          </section>
+
+          <section className="rounded-2xl bg-surface-container-lowest px-5 py-3 shadow-[var(--shadow-ambient)] sm:px-6">
+            <h2 className="pt-2 font-semibold text-on-surface">After manager review</h2>
+            <p className="mt-1 text-sm text-on-surface-variant">
+              Choose whether a claim that reaches the manager rejection threshold stops or continues to the director.
+            </p>
+            <Toggle
+              checked={policy.manager_rejection_action === "send_to_director"}
+              onChange={(value) => update("manager_rejection_action", value ? "send_to_director" : "reject_claim")}
+              label="Continue to director review even when the threshold is reached"
+            />
+            <p className="border-t border-outline-variant/30 py-3 text-sm leading-relaxed text-on-surface-variant">
               {managerOutcome}
             </p>
           </section>
