@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-table";
 import { useState } from "react";
 import Image from "next/image";
+import { format } from "date-fns";
 import { MapPin, ChevronRight } from "lucide-react";
 import {
   RecordCard,
@@ -21,6 +22,12 @@ function formatAmount(amount: string | number) {
   const value = Number(amount);
   if (Number.isNaN(value)) return `RM ${amount}`;
   return `RM ${value.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function formatDate(value: string | null) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : format(date, "dd MMM yyyy");
 }
 
 function hasAdjustedPayableAmount(claim: ClaimHeader) {
@@ -76,6 +83,15 @@ const columns: ColumnDef<ClaimHeader>[] = [
     id: "staff",
     header: "Staff Name",
     cell: ({ row }) => <ClaimantAvatar claim={row.original} align="start" />,
+  },
+  {
+    id: "application_date",
+    header: "Date of Application",
+    cell: ({ row }) => (
+      <span className="whitespace-nowrap text-on-surface">
+        {formatDate(row.original.created_at)}
+      </span>
+    ),
   },
   {
     accessorKey: "name",
@@ -172,6 +188,11 @@ function ClaimCard({
     >
       <RecordCardFields>
         <RecordCardField
+          label="Date of Application"
+          value={formatDate(claim.created_at)}
+          wide
+        />
+        <RecordCardField
           label="Claim Total"
           value={formatAmount(claim.total_amount)}
         />
@@ -232,7 +253,7 @@ export function ClaimTable({ claims, isLoading, onView }: ClaimTableProps) {
         ))}
       </div>
 
-      {/* Table — md and up, where five columns still fit */}
+      {/* Table — md and up */}
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full table-fixed">
           <thead>
@@ -243,10 +264,12 @@ export function ClaimTable({ claims, isLoading, onView }: ClaimTableProps) {
                     key={header.id}
                     className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-on-surface-variant ${header.column.id === "staff" ? "text-left" : "text-center"} ${
                       header.column.id === "name"
-                        ? "w-[30%]"
+                        ? "w-[24%]"
                         : header.column.id === "staff"
-                          ? "w-[22%]"
-                          : "w-[16%]"
+                          ? "w-[20%]"
+                          : header.column.id === "application_date"
+                            ? "w-[16%]"
+                            : "w-[13.33%]"
                     }`}
                   >
                     {header.isPlaceholder

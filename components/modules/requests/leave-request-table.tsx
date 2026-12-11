@@ -177,6 +177,13 @@ function LeaveRequestCard({
       }
     >
       <RecordCardFields>
+        {showStaff && (
+          <RecordCardField
+            label="Date of Application"
+            value={formatDate(request.created_at)}
+            wide
+          />
+        )}
         <RecordCardField label="Start Date" value={formatDate(start)} />
         <RecordCardField label="End Date" value={formatDate(end)} />
         {/* Resume spans the row so the tiles stay a balanced block. */}
@@ -208,6 +215,15 @@ export function LeaveRequestTable({
       id: "staff",
       header: "Staff Name",
       cell: ({ row }) => <StaffCell user={row.original.user} align="start" />,
+    };
+    const applicationDateCol: ColumnDef<LeaveRequest> = {
+      id: "application_date",
+      header: "Date of Application",
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap text-on-surface">
+          {formatDate(row.original.created_at)}
+        </span>
+      ),
     };
     const leaveTypeCol: ColumnDef<LeaveRequest> = {
       id: "leave_type",
@@ -252,7 +268,7 @@ export function LeaveRequestTable({
     };
 
     return [
-      ...(showStaff ? [staffCol] : []),
+      ...(showStaff ? [staffCol, applicationDateCol] : []),
       ...dateCols,
       ...(showStaff ? [] : [leaveTypeCol]),
       statusCol,
