@@ -70,11 +70,13 @@ function requestStatus(r: LeaveRequest) {
 function StaffCell({
   user,
   align = "center",
+  wrapName = false,
 }: {
   user: LeaveRequest["user"];
   // Table cells centre their content; the mobile card aligns to the start and
   // lets the name truncate against the status pill.
   align?: "center" | "start";
+  wrapName?: boolean;
 }) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const personal = user.personal;
@@ -103,7 +105,11 @@ function StaffCell({
           }}
         />
       </div>
-      <span className="truncate font-medium text-on-surface">{name}</span>
+      <span
+        className={`${wrapName ? "min-w-0 flex-1 whitespace-normal break-words" : "truncate"} font-medium text-on-surface`}
+      >
+        {name}
+      </span>
     </div>
   );
 }
@@ -155,9 +161,10 @@ function LeaveRequestCard({
   return (
     <RecordCard
       onClick={() => onView?.(request)}
+      stackedHeader={showStaff}
       title={
         showStaff ? (
-          <StaffCell user={request.user} align="start" />
+          <StaffCell user={request.user} align="start" wrapName />
         ) : (
           <p className="truncate font-medium text-on-surface">{leaveType}</p>
         )

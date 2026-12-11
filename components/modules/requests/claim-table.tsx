@@ -40,11 +40,13 @@ function hasAdjustedPayableAmount(claim: ClaimHeader) {
 function ClaimantAvatar({
   claim,
   align = "center",
+  wrapName = false,
 }: {
   claim: ClaimHeader;
-  // Table cells centre their content; the mobile card aligns to the start and
-  // lets the name truncate against the status pill.
+  // Table cells centre their content; the mobile card aligns left and wraps
+  // long names instead of truncating them.
   align?: "center" | "start";
+  wrapName?: boolean;
 }) {
   const personal = claim.user?.personal;
   const name = personal?.full_name ?? claim.user?.email ?? "—";
@@ -73,7 +75,11 @@ function ClaimantAvatar({
           }}
         />
       </div>
-      <span className="truncate font-medium text-on-surface">{name}</span>
+      <span
+        className={`${wrapName ? "min-w-0 flex-1 whitespace-normal break-words" : "truncate"} font-medium text-on-surface`}
+      >
+        {name}
+      </span>
     </div>
   );
 }
@@ -151,8 +157,8 @@ const columns: ColumnDef<ClaimHeader>[] = [
   },
 ];
 
-// Mobile presentation of a single claim. Five columns cannot be read at phone
-// width, so each row becomes a tappable card carrying the same fields.
+// Mobile presentation of a single claim. The table columns become a tappable
+// card with a stacked name/status header and readable claim details.
 function ClaimCard({
   claim,
   onView,
@@ -165,7 +171,9 @@ function ClaimCard({
   return (
     <RecordCard
       onClick={() => onView?.(claim.uuid)}
-      title={<ClaimantAvatar claim={claim} align="start" />}
+      stackedHeader
+      className="border border-outline-variant/20"
+      title={<ClaimantAvatar claim={claim} align="start" wrapName />}
       status={
         <span
           className={`inline-flex shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${status.className}`}
@@ -175,8 +183,10 @@ function ClaimCard({
       }
       meta={
         <>
-          <MapPin className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{claim.name}</span>
+          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span className="min-w-0 flex-1 whitespace-normal break-words">
+            {claim.name}
+          </span>
         </>
       }
       action={
@@ -195,6 +205,15 @@ function ClaimCard({
         <RecordCardField
           label="Claim Total"
           value={formatAmount(claim.total_amount)}
+          wide
+        />
+        <RecordCardField
+          label="Travel Start"
+          value={formatDate(claim.start_date)}
+        />
+        <RecordCardField
+          label="Travel End"
+          value={formatDate(claim.end_date)}
         />
         {hasAdjustedPayableAmount(claim) && (
           <RecordCardField

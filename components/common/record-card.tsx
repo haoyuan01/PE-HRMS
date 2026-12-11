@@ -15,6 +15,8 @@ interface RecordCardProps {
   title: ReactNode;
   /** Status pill, pinned to the right of the heading. */
   status?: ReactNode;
+  /** Places the title and status on separate rows for longer headings. */
+  stackedHeader?: boolean;
   /** One line of secondary meta under the heading, e.g. an icon + location. */
   meta?: ReactNode;
   /** Field tiles — normally a `RecordCardFields` grid. */
@@ -39,6 +41,7 @@ export function RecordCard({
   onClick,
   title,
   status,
+  stackedHeader = false,
   meta,
   children,
   action,
@@ -47,9 +50,21 @@ export function RecordCard({
 }: RecordCardProps) {
   const body = (
     <>
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">{title}</div>
-        {status}
+      <div
+        className={
+          stackedHeader
+            ? "flex flex-col items-stretch gap-2"
+            : "flex items-center gap-3"
+        }
+      >
+        <div className={stackedHeader ? "min-w-0" : "min-w-0 flex-1"}>
+          {title}
+        </div>
+        {stackedHeader ? (
+          status && <div className="flex justify-start">{status}</div>
+        ) : (
+          status
+        )}
       </div>
 
       {meta && (
