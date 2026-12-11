@@ -41,6 +41,7 @@ interface AttendanceCalendarProps {
   // Leave events keyed by "yyyy-MM-dd".
   events?: Record<string, AttendanceEvent[]>;
   isLoading?: boolean;
+  title?: string;
   // Fires on mount and whenever the visible month changes, with the month's
   // first/last day as "yyyy-MM-dd" so the parent can fetch that range.
   onMonthChange?: (startDate: string, endDate: string) => void;
@@ -51,6 +52,7 @@ interface AttendanceCalendarProps {
 export function AttendanceCalendar({
   events = {},
   isLoading = false,
+  title = "Attendance Overview",
   onMonthChange,
   onDayClick,
 }: AttendanceCalendarProps) {
@@ -73,16 +75,16 @@ export function AttendanceCalendar({
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h2 className="font-display text-sm font-semibold text-on-surface">
-            Attendance Overview
+            {title}
           </h2>
-          <p className="text-xs text-on-surface-variant">
-            {format(month, "MMMM yyyy")}
-          </p>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
           {isLoading && (
             <Loader2 className="mr-1 h-4 w-4 animate-spin text-on-surface-variant" />
           )}
+          <span className="min-w-[6.5rem] text-right text-xs font-medium text-on-surface-variant">
+            {format(month, "MMMM yyyy")}
+          </span>
           <button
             onClick={() => setMonth((m) => subMonths(m, 1))}
             className="flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"

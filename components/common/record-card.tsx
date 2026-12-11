@@ -24,6 +24,9 @@ interface RecordCardProps {
    * "View Details"); without it, the real action controls.
    */
   action?: ReactNode;
+  /** Optional visual treatment for a specific card type. */
+  className?: string;
+  backgroundClassName?: string;
 }
 
 /**
@@ -39,6 +42,8 @@ export function RecordCard({
   meta,
   children,
   action,
+  className = "",
+  backgroundClassName,
 }: RecordCardProps) {
   const body = (
     <>
@@ -57,8 +62,7 @@ export function RecordCard({
     </>
   );
 
-  const shell =
-    "flex w-full flex-col gap-3 rounded-xl bg-surface-container-low p-4 text-left";
+  const shell = `flex w-full flex-col gap-3 rounded-xl ${backgroundClassName ?? "bg-surface-container-low"} p-4 text-left ${className}`;
 
   // Whole card is the tap target.
   if (onClick) {

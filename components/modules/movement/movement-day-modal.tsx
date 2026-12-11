@@ -10,6 +10,7 @@ import {
   RecordCardFields,
 } from "@/components/common/record-card";
 import type { Movement, MovementUser } from "@/types/movement";
+import type { CalendarLeaveRequest } from "@/types/leave-request";
 
 function formatDate(value: string | null) {
   if (!value) return "—";
@@ -49,16 +50,17 @@ function Avatar({ user }: { user: MovementUser | null }) {
 interface MovementDayModalProps {
   date: string;
   movements: Movement[];
+  leaves?: CalendarLeaveRequest[];
   onClose: () => void;
 }
 
-// Mobile stand-in for one movement row — see RESPONSIVE.md. Mirrors the cards on
-// the Staff Movement page and dashboard preview so the three read alike. Tile
-// labels spell out "Start Date" / "End Date": this table abbreviates them only
-// because it sits in a modal, and a card has the room.
+// Movement details use the same card treatment at every breakpoint, with blue
+// styling to distinguish them from the green approved-leave cards.
 function MovementDayCard({ movement: m }: { movement: Movement }) {
   return (
     <RecordCard
+      className="border border-blue-500/20"
+      backgroundClassName="bg-blue-500/5"
       title={
         <div className="flex items-center gap-3">
           <Avatar user={m.user} />
@@ -73,7 +75,7 @@ function MovementDayCard({ movement: m }: { movement: Movement }) {
         </div>
       }
       status={
-        <span className="inline-flex shrink-0 rounded-full bg-surface-container-high px-2.5 py-0.5 text-xs font-medium text-on-surface-variant">
+        <span className="inline-flex shrink-0 rounded-full bg-blue-500/10 px-2.5 py-0.5 text-xs font-medium text-blue-700">
           {m.movement_type?.name ?? "—"}
         </span>
       }
@@ -90,6 +92,7 @@ function MovementDayCard({ movement: m }: { movement: Movement }) {
 export function MovementDayModal({
   date,
   movements,
+  leaves = [],
   onClose,
 }: MovementDayModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -105,11 +108,19 @@ export function MovementDayModal({
         <div className="flex items-center justify-between border-b border-outline-variant/20 px-6 py-4">
           <div>
             <h2 className="font-display text-lg font-bold text-on-surface">
-              Staff Movement
+              {leaves.length > 0
+                ? "Staff Movement & Approved Leave"
+                : "Staff Movement"}
             </h2>
             <p className="text-xs text-on-surface-variant">
               {formatDate(date)} · {movements.length}{" "}
               {movements.length === 1 ? "movement" : "movements"}
+              {leaves.length > 0 && (
+                <>
+                  {" · "}
+                  {leaves.length} approved {leaves.length === 1 ? "leave" : "leaves"}
+                </>
+              )}
             </p>
           </div>
           <button
@@ -123,72 +134,68 @@ export function MovementDayModal({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto">
-          {movements.length === 0 ? (
+          {movements.length === 0 && leaves.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-14 text-on-surface-variant">
-              <p className="text-sm">No movements on this day.</p>
+              <p className="text-sm">No scheduled items on this day.</p>
             </div>
           ) : (
             <>
-            {/* Card list — phones and small tablets */}
-            <div className="space-y-3 p-4 md:hidden">
-              {movements.map((m) => (
-                <MovementDayCard key={m.uuid} movement={m} />
-              ))}
-            </div>
-
-            {/* Table — md and up */}
-            <table className="hidden w-full md:table">
-              <thead>
-                <tr className="border-b border-outline-variant/20">
-                  <th className="py-3 pl-6 pr-4 text-left text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
-                    Name
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
-                    Movement Type
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
-                    Start
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
-                    End
-                  </th>
-                  <th className="py-3 pl-4 pr-6 text-left text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
-                    Location
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-outline-variant/20">
-                {movements.map((m) => (
-                  <tr key={m.uuid} className="hover:bg-surface-container-low/50">
-                    <td className="py-3 pl-6 pr-4 text-sm">
-                      <div className="flex items-center gap-3">
-                        <Avatar user={m.user} />
-                        <div className="min-w-0">
-                          <p className="truncate font-medium text-on-surface">
-                            {m.user?.personal?.full_name ?? m.user?.email ?? "—"}
-                          </p>
-                          <p className="truncate text-xs text-on-surface-variant">
-                            {m.user?.employment?.department?.name ?? "—"}
-                          </p>
+              {movements.length > 0 && (
+                <>
+                  <div className="mx-4 mt-4 flex items-center justify-between rounded-lg border-l-4 border-blue-600 bg-blue-500/10 px-3 py-2 sm:mx-6">
+                    <h3 className="text-sm font-bold uppercase tracking-wide text-blue-800">
+                      Staff Movement
+                    </h3>
+                    <span className="rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold text-blue-800">
+                      {movements.length}
+                    </span>
+                  </div>
+                  <div className="space-y-3 p-4">
+                    {movements.map((m) => (
+                      <MovementDayCard key={m.uuid} movement={m} />
+                    ))}
+                  </div>
+                </>
+              )}
+              {leaves.length > 0 && (
+                <section className="border-t border-outline-variant/20 px-4 py-4 sm:px-6">
+                  <div className="mb-3 flex items-center justify-between rounded-lg border-l-4 border-emerald-600 bg-emerald-500/10 px-3 py-2">
+                    <h3 className="text-sm font-bold uppercase tracking-wide text-emerald-800">
+                      Director-approved leave
+                    </h3>
+                    <span className="rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                      {leaves.length}
+                    </span>
+                  </div>
+                  <div className="space-y-3">
+                    {leaves.map((leave) => (
+                      <div
+                        key={leave.uuid}
+                        className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate font-medium text-on-surface">
+                              {leave.user.personal?.full_name ?? leave.user.email}
+                            </p>
+                            <p className="mt-0.5 text-xs text-on-surface-variant">
+                              {leave.leave_entitlement?.leave_policy?.name ?? "Leave"}
+                            </p>
+                          </div>
+                          <span className="inline-flex shrink-0 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                            Approved
+                          </span>
                         </div>
+                        <p className="mt-3 text-sm text-on-surface-variant">
+                          {formatDate(leave.start_date)} – {formatDate(leave.end_date)} ·{" "}
+                          {Number(leave.total_days)}{" "}
+                          {Number(leave.total_days) === 1 ? "day" : "days"}
+                        </p>
                       </div>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-on-surface">
-                      {m.movement_type?.name ?? "—"}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-on-surface">
-                      {formatDate(m.start_date)}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-on-surface">
-                      {formatDate(m.end_date)}
-                    </td>
-                    <td className="py-3 pl-4 pr-6 text-sm text-on-surface-variant">
-                      {m.location || "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    ))}
+                  </div>
+                </section>
+              )}
             </>
           )}
         </div>

@@ -8,6 +8,7 @@ import { LeaveBalance } from "@/components/modules/dashboard/leave-balance";
 import { LeaveRequestOverview } from "@/components/modules/dashboard/leave-request-overview";
 import { ClaimRequestOverview } from "@/components/modules/dashboard/claim-request-overview";
 import { StaffMovementOverview } from "@/components/modules/dashboard/staff-movement-overview";
+import { MovementCalendar } from "@/components/modules/movement/movement-calendar";
 
 export default function DashboardPage() {
   const user = useAuthStore((s) => s.user);
@@ -29,6 +30,9 @@ export default function DashboardPage() {
 
       {/* Announcement table (click a row for details) */}
       <AnnouncementOverview />
+
+      {/* Calendar of staff movements and fully director-approved leave */}
+      <MovementCalendar showApprovedLeaves />
 
       {/* Overall information summary cards */}
       <OverallInformation />
