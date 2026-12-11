@@ -177,13 +177,11 @@ function LeaveRequestCard({
       }
     >
       <RecordCardFields>
-        {showStaff && (
-          <RecordCardField
-            label="Date of Application"
-            value={formatDate(request.created_at)}
-            wide
-          />
-        )}
+        <RecordCardField
+          label="Date of Application"
+          value={formatDate(request.created_at)}
+          wide
+        />
         <RecordCardField label="Start Date" value={formatDate(start)} />
         <RecordCardField label="End Date" value={formatDate(end)} />
         {/* Resume spans the row so the tiles stay a balanced block. */}
@@ -268,7 +266,7 @@ export function LeaveRequestTable({
     };
 
     return [
-      ...(showStaff ? [staffCol, applicationDateCol] : []),
+      ...(showStaff ? [staffCol, applicationDateCol] : [applicationDateCol]),
       ...dateCols,
       ...(showStaff ? [] : [leaveTypeCol]),
       statusCol,
