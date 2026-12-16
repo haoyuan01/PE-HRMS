@@ -4,6 +4,32 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@keyframes calendar-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.calendar-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-container-low) 20%,
+    var(--color-surface-container-high) 50%,
+    var(--color-surface-container-low) 80%
+  );
+  background-size: 200% 100%;
+  animation: calendar-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-shimmer {
+    animation: none;
+  }
+}
+
 @theme inline {
   /* Fonts */
   --font-sans: var(--font-inter);

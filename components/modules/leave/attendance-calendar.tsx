@@ -13,7 +13,7 @@ import {
   isSameMonth,
   isToday,
 } from "date-fns";
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { AttendanceEvent } from "@/types/leave-entitlement";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -70,7 +70,10 @@ export function AttendanceCalendar({
   const days = eachDayOfInterval({ start: gridStart, end: gridEnd });
 
   return (
-    <div className="rounded-2xl bg-surface-container-lowest p-4 shadow-[var(--shadow-ambient)] sm:p-6">
+    <div
+      aria-busy={isLoading}
+      className="rounded-2xl bg-surface-container-lowest p-4 shadow-[var(--shadow-ambient)] sm:p-6"
+    >
       {/* Header */}
       <div className="mb-4 flex items-center justify-between">
         <div>
@@ -79,9 +82,6 @@ export function AttendanceCalendar({
           </h2>
         </div>
         <div className="flex items-center gap-2">
-          {isLoading && (
-            <Loader2 className="mr-1 h-4 w-4 animate-spin text-on-surface-variant" />
-          )}
           <span className="min-w-[6.5rem] text-right text-xs font-medium text-on-surface-variant">
             {format(month, "MMMM yyyy")}
           </span>
@@ -157,38 +157,47 @@ export function AttendanceCalendar({
                   phone, where a chip truncates to about two characters. Tapping
                   the day opens the full list, so the dots only need to say that
                   something is there. */}
-              {dayEvents.length > 0 && (
-                <div className="mt-1.5 flex flex-wrap items-center gap-1 md:hidden">
-                  {dayEvents.slice(0, MAX_DOTS).map((event, i) => (
-                    <span
-                      key={i}
-                      title={event.label}
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                        TONE_DOTS[event.tone ?? "amber"]
-                      }`}
-                    />
-                  ))}
-                  {dayEvents.length > MAX_DOTS && (
-                    <span className="text-[0.6rem] font-medium leading-none text-on-surface-variant">
-                      +{dayEvents.length - MAX_DOTS}
-                    </span>
-                  )}
+              {isLoading ? (
+                <div className="mt-1.5 space-y-1" aria-hidden="true">
+                  <span className="calendar-shimmer block h-1.5 w-4/5 rounded-full" />
+                  <span className="calendar-shimmer hidden h-2 w-full rounded md:block" />
                 </div>
-              )}
+              ) : (
+                <>
+                  {dayEvents.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1 md:hidden">
+                      {dayEvents.slice(0, MAX_DOTS).map((event, i) => (
+                        <span
+                          key={i}
+                          title={event.label}
+                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                            TONE_DOTS[event.tone ?? "amber"]
+                          }`}
+                        />
+                      ))}
+                      {dayEvents.length > MAX_DOTS && (
+                        <span className="text-[0.6rem] font-medium leading-none text-on-surface-variant">
+                          +{dayEvents.length - MAX_DOTS}
+                        </span>
+                      )}
+                    </div>
+                  )}
 
-              <div className="mt-1 hidden space-y-1 md:block">
-                {dayEvents.map((event, i) => (
-                  <div
-                    key={i}
-                    className={`truncate rounded px-1.5 py-0.5 text-[0.65rem] font-medium ${
-                      TONE_CLASSES[event.tone ?? "amber"]
-                    }`}
-                    title={event.label}
-                  >
-                    {event.label}
+                  <div className="mt-1 hidden space-y-1 md:block">
+                    {dayEvents.map((event, i) => (
+                      <div
+                        key={i}
+                        className={`truncate rounded px-1.5 py-0.5 text-[0.65rem] font-medium ${
+                          TONE_CLASSES[event.tone ?? "amber"]
+                        }`}
+                        title={event.label}
+                      >
+                        {event.label}
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </>
+              )}
             </div>
           );
         })}

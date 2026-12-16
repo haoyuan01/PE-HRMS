@@ -14,7 +14,12 @@ import type { CalendarLeaveRequest } from "@/types/leave-request";
 
 function formatDate(value: string | null) {
   if (!value) return "—";
-  const d = new Date(value);
+  // These fields are calendar dates, not instants. Read the date portion as a
+  // local date so UTC serialization cannot shift the displayed day backward.
+  const datePart = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const d = datePart
+    ? new Date(Number(datePart[1]), Number(datePart[2]) - 1, Number(datePart[3]))
+    : new Date(value);
   return Number.isNaN(d.getTime()) ? value : format(d, "dd MMM yyyy");
 }
 
