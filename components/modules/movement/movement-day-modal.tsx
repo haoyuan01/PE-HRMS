@@ -52,6 +52,47 @@ function Avatar({ user }: { user: MovementUser | null }) {
   );
 }
 
+function ApprovedLeaveDayCard({ leave }: { leave: CalendarLeaveRequest }) {
+  const leaveType = leave.leave_entitlement?.leave_policy?.name ?? "Leave";
+  const totalDays = Number(leave.total_days);
+
+  return (
+    <RecordCard
+      className="border border-emerald-500/20"
+      backgroundClassName="bg-emerald-500/5"
+      title={
+        <div className="flex items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-xs font-semibold text-emerald-800">
+            {(leave.user.personal?.first_name?.[0] ?? "") +
+              (leave.user.personal?.last_name?.[0] ?? "") ||
+              leave.user.email[0]?.toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <p className="truncate font-medium text-on-surface">
+              {leave.user.personal?.full_name ?? leave.user.email}
+            </p>
+          </div>
+        </div>
+      }
+      status={
+        <span className="inline-flex shrink-0 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+          Approved
+        </span>
+      }
+    >
+      <RecordCardFields>
+        <RecordCardField label="Start Date" value={formatDate(leave.start_date)} />
+        <RecordCardField label="End Date" value={formatDate(leave.end_date)} />
+        <RecordCardField label="Leave Type" value={leaveType} />
+        <RecordCardField
+          label="Total Days"
+          value={`${totalDays} ${totalDays === 1 ? "day" : "days"}`}
+        />
+      </RecordCardFields>
+    </RecordCard>
+  );
+}
+
 interface MovementDayModalProps {
   date: string;
   movements: Movement[];
@@ -174,29 +215,7 @@ export function MovementDayModal({
                   </div>
                   <div className="space-y-3">
                     {leaves.map((leave) => (
-                      <div
-                        key={leave.uuid}
-                        className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4"
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="truncate font-medium text-on-surface">
-                              {leave.user.personal?.full_name ?? leave.user.email}
-                            </p>
-                            <p className="mt-0.5 text-xs text-on-surface-variant">
-                              {leave.leave_entitlement?.leave_policy?.name ?? "Leave"}
-                            </p>
-                          </div>
-                          <span className="inline-flex shrink-0 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                            Approved
-                          </span>
-                        </div>
-                        <p className="mt-3 text-sm text-on-surface-variant">
-                          {formatDate(leave.start_date)} – {formatDate(leave.end_date)} ·{" "}
-                          {Number(leave.total_days)}{" "}
-                          {Number(leave.total_days) === 1 ? "day" : "days"}
-                        </p>
-                      </div>
+                      <ApprovedLeaveDayCard key={leave.uuid} leave={leave} />
                     ))}
                   </div>
                 </section>

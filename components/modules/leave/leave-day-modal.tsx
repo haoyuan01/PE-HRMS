@@ -12,7 +12,19 @@ const FIELD_BOX =
 
 function formatDate(value: string | null) {
   if (!value) return "—";
-  return format(new Date(value), "dd MMM yyyy");
+  const datePart = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const date = datePart
+    ? new Date(Number(datePart[1]), Number(datePart[2]) - 1, Number(datePart[3]))
+    : new Date(value);
+  return Number.isNaN(date.getTime()) ? value : format(date, "dd MMM yyyy");
+}
+
+function formatDayHeading(value: string) {
+  const datePart = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const date = datePart
+    ? new Date(Number(datePart[1]), Number(datePart[2]) - 1, Number(datePart[3]))
+    : new Date(value);
+  return Number.isNaN(date.getTime()) ? value : format(date, "EEEE, dd MMMM yyyy");
 }
 
 // Approval state derived from the manager/director action flags.
@@ -82,7 +94,7 @@ export function LeaveDayModal({ date, requests, onClose }: LeaveDayModalProps) {
               On Leave
             </h2>
             <p className="text-xs text-on-surface-variant">
-              {format(new Date(date), "EEEE, dd MMMM yyyy")}
+              {formatDayHeading(date)}
             </p>
           </div>
           <button
